@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 
 public class MeshEdgeDetection : MonoBehaviour
@@ -88,9 +89,9 @@ public class MeshEdgeDetection : MonoBehaviour
         return edgeToTrianglesMap;
     }
 
-    private List<Vector3> UVToWorld(Vector2 uvPos, Vector2[] uv, Vector3[] vertices, int[] triangles)
+    private List<(Vector3, int)> UVToWorld(Vector2 uvPos, Vector2[] uv, Vector3[] vertices, int[] triangles)
     {
-        List<Vector3> worldPos = new List<Vector3>();
+        List<(Vector3, int)> worldPos = new List<(Vector3, int)>();
         for (int i = 0; i < triangles.Length; i += 3)
         {
             Vector2 uv0 = uv[triangles[i + 0]];
@@ -105,7 +106,7 @@ public class MeshEdgeDetection : MonoBehaviour
                 Vector3 v2 = vertices[triangles[i + 2]];
 
                 Vector3 worldPoint = barycentric.x * v0 + barycentric.y * v1 + barycentric.z * v2;
-                worldPos.Add(transform.TransformPoint(worldPoint));
+                worldPos.Add((transform.TransformPoint(worldPoint), i));
             }
 
         }
@@ -145,7 +146,7 @@ public class MeshEdgeDetection : MonoBehaviour
                 var listPoint = UVToWorld(uvPos, mesh.uv, mesh.vertices, mesh.triangles);
                 foreach (var point in listPoint)
                 {
-                    Debug.DrawLine(point, point + Vector3.up * 0.1f, Color.cyan, 100f);
+                    Debug.DrawLine(point.Item1, point.Item1 + Vector3.up * 0.1f, Color.cyan, 100f);
                 }
             }
         }
@@ -153,11 +154,12 @@ public class MeshEdgeDetection : MonoBehaviour
 
     void PointSampleWithNormalMask()
     {
+
         int sizeU = normalMask.width;
         int sizeV = normalMask.height;
-        for (int u = 0; u < sizeU; u+=50)
+        for (int u = 0; u < sizeU; u+=100)
         {
-            for (int v = 0; v < sizeV; v+=50)
+            for (int v = 0; v < sizeV; v+=100)
             {
                 Vector2 uvPos = new Vector2((u + 0.5f) / sizeU, (v + 0.5f) / sizeV);
                 Color normalColor = normalMask.GetPixel(u, v);
@@ -165,7 +167,9 @@ public class MeshEdgeDetection : MonoBehaviour
                 var listPoint = UVToWorld(uvPos, mesh.uv, mesh.vertices, mesh.triangles);
                 foreach (var point in listPoint)
                 {
-                    Debug.DrawLine(point, point + normal * 0.1f, Color.magenta, 100f);
+                    var tangent = CalculateTangent(point.Item2);
+                    var bitangent = CalculateBitangent(point.Item2);
+                    Debug.DrawLine(point.Item1, point.Item1 + TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent) * 0.1f, Color.magenta, 100f);
                 }
             }
         }
@@ -173,7 +177,59 @@ public class MeshEdgeDetection : MonoBehaviour
     
     Vector3 DecodeNormal(Color c)
     {
-        return new Vector3(c.r * 2f - 1f, c.b * 2f - 1f, c.g * 2f - 1f);
+        return new Vector3(c.g * 2f - 1f, c.b * 2f - 1f, c.r * 2f - 1f);
     }
 
+    Vector3 CalculateTangent(int triangleIndex)
+    {
+        Vector3 v0 = mesh.vertices[mesh.triangles[triangleIndex + 0]];
+        Vector3 v1 = mesh.vertices[mesh.triangles[triangleIndex + 1]];
+        Vector3 v2 = mesh.vertices[mesh.triangles[triangleIndex + 2]];
+
+        Vector2 uv0 = mesh.uv[mesh.triangles[triangleIndex + 0]];
+        Vector2 uv1 = mesh.uv[mesh.triangles[triangleIndex + 1]];
+        Vector2 uv2 = mesh.uv[mesh.triangles[triangleIndex + 2]];
+
+        Vector3 deltaPos1 = v1 - v0;
+        Vector3 deltaPos2 = v2 - v0;
+        Vector2 deltaUV1 = uv1 - uv0;
+        Vector2 deltaUV2 = uv2 - uv0;
+        float r = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x);
+        Vector3 tangent = (deltaPos1 * deltaUV2.y - deltaPos2 * deltaUV1.y) * r;
+        return tangent.normalized;
+    }
+
+    Vector3 CalculateBitangent(int triangleIndex)
+    {
+        Vector3 v0 = mesh.vertices[mesh.triangles[triangleIndex + 0]];
+        Vector3 v1 = mesh.vertices[mesh.triangles[triangleIndex + 1]];
+        Vector3 v2 = mesh.vertices[mesh.triangles[triangleIndex + 2]];
+
+        Vector2 uv0 = mesh.uv[mesh.triangles[triangleIndex + 0]];
+        Vector2 uv1 = mesh.uv[mesh.triangles[triangleIndex + 1]];
+        Vector2 uv2 = mesh.uv[mesh.triangles[triangleIndex + 2]];
+
+        Vector3 deltaPos1 = v1 - v0;
+        Vector3 deltaPos2 = v2 - v0;
+        Vector2 deltaUV1 = uv1 - uv0;
+        Vector2 deltaUV2 = uv2 - uv0;
+        float r = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x);
+        Vector3 bitangent = (deltaPos2 * deltaUV1.x - deltaPos1 * deltaUV2.x) * r;
+        return bitangent.normalized;
+    }
+
+    Vector3 CalculateNormal(Vector3 tangent, Vector3 bitangent)
+    {
+        return Vector3.Cross(bitangent, tangent).normalized;
+    }
+
+    Vector3 TangentSpaceToWorldSpace(Vector3 transformPoint, Vector3 normal, Vector3 tangent, Vector3 bitangent)
+    {
+        float3x3 TBN = new float3x3(tangent.x, bitangent.x, normal.x,
+                                    tangent.y, bitangent.y, normal.y,
+                                    tangent.z, bitangent.z, normal.z);
+        float3 localPos = new float3(transformPoint.x, transformPoint.y, transformPoint.z);
+        float3 worldPos = math.mul(TBN, localPos);
+        return new Vector3(worldPos.x, worldPos.y, worldPos.z);
+    }
 }
