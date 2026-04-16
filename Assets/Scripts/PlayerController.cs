@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,18 +8,25 @@ public class PlayerController : MonoBehaviour
 {
 	public float movementSpeed;
 	public float distanceFromWall;
+	public float holdReachDistance;
+	public float holdChangeSpeed;
 	public ClimbingHold newHold;
 	public ClimbingHold leftArm, rightArm, leftLeg, rightLeg;
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
-	public GameObject chest;
+	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
+
 
 	LimbTarget leftHandCollider, rightHandCollider, leftFootCollider, rightFootCollider;
 	InputAction moveAction;
 	Rigidbody rb;
+	Animator animator;
+	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
+	Coroutine leftArmCoroutine, rightArmCoroutine, leftLegCoroutine, rightLegCoroutine;
 
 	void Start()
 	{
 		rb = GetComponent<Rigidbody>();
+		animator = GetComponent<Animator>();
 
 		leftHandIKTarget.transform.position = leftArm.transform.position;
 		rightHandIKTarget.transform.position = rightArm.transform.position;
@@ -48,11 +57,17 @@ public class PlayerController : MonoBehaviour
 
 	void FixedUpdate()
 	{
-		Collider[] hitColliders = Physics.OverlapSphere(transform.position, 30f, LayerMask.GetMask("ClimbingHold"));
+		Collider[] hitColliders = Physics.OverlapSphere(transform.position, holdReachDistance, LayerMask.GetMask("ClimbingHold"));
+		foreach (ClimbingHold hold in nearbyHolds)
+		{
+			if (hold.CurrentState != ClimbingHold.HoldState.InUse) hold.CurrentState = ClimbingHold.HoldState.Free;
+		}
+		nearbyHolds.Clear();
 		foreach (Collider collider in hitColliders)
 		{
 			ClimbingHold climbingHold = collider.GetComponent<ClimbingHold>();
-			if (climbingHold != null && climbingHold.CurrentState != ClimbingHold.HoldState.InUse) climbingHold.CurrentState = ClimbingHold.HoldState.InView;
+			if (climbingHold.CurrentState != ClimbingHold.HoldState.InUse) climbingHold.CurrentState = ClimbingHold.HoldState.InView;
+			nearbyHolds.Add(climbingHold);
 		}
 	}
 
@@ -64,18 +79,73 @@ public class PlayerController : MonoBehaviour
 		transform.position += (transform.up * moveVec.y + transform.right * moveVec.x) * movementSpeed * Time.deltaTime;
 		if (!leftHandCollider.IsConnected || !rightHandCollider.IsConnected || !leftFootCollider || !rightFootCollider)
 			transform.position -= (transform.up * moveVec.y + transform.right * moveVec.x) * movementSpeed * Time.deltaTime;
-		Physics.Raycast(chest.transform.position, transform.forward, out RaycastHit rayInfo);
+		Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo);
 		transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * 0.15f;
+		UpdateInUseHolds();
 	}
 
 	IEnumerator ChangeHold(ClimbingHold oldHold, GameObject target, ClimbingHold newHold)
 	{
-		while (Vector3.Distance(target.transform.position, newHold.transform.position) > 0.1f)
-		{
-			target.transform.position = Vector3.MoveTowards(target.transform.position, newHold.transform.position, Time.deltaTime * 0.1f);
-			yield return null;
-		}
 		oldHold.CurrentState = ClimbingHold.HoldState.Free;
 		newHold.CurrentState = ClimbingHold.HoldState.InUse;
+		while (Vector3.Distance(target.transform.position, newHold.transform.position) > 0.1f)
+		{
+			target.transform.position = Vector3.MoveTowards(target.transform.position, newHold.transform.position, Time.deltaTime * holdChangeSpeed);
+			yield return null;
+		}
 	}
+
+	void UpdateInUseHolds()
+	{
+		foreach(ClimbingHold hold in nearbyHolds)
+		{
+			if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+
+			float currentDist = Vector3.Distance(leftArmIdealPosition.transform.position, leftArm.transform.position);
+			float dist = Vector3.Distance(leftArmIdealPosition.transform.position, hold.transform.position);
+			if (dist < currentDist)
+			{
+				if (leftArmCoroutine != null) StopCoroutine(leftArmCoroutine);
+				leftArmCoroutine = StartCoroutine(ChangeHold(leftArm, leftHandIKTarget, hold));
+				leftArm = hold;
+				continue;
+			}
+
+			currentDist = Vector3.Distance(rightArmIdealPosition.transform.position, rightArm.transform.position);
+			dist = Vector3.Distance(rightArmIdealPosition.transform.position, hold.transform.position);
+			if (dist < currentDist)
+			{
+				if (rightArmCoroutine != null) StopCoroutine(rightArmCoroutine);
+				rightArmCoroutine = StartCoroutine(ChangeHold(rightArm, rightHandIKTarget, hold));
+				rightArm = hold;
+				continue;
+			}
+
+			currentDist = Vector3.Distance(leftLegIdealPosition.transform.position, leftLeg.transform.position);
+			dist = Vector3.Distance(leftLegIdealPosition.transform.position, hold.transform.position);
+			if (dist < currentDist)
+			{
+				if (leftLegCoroutine != null) StopCoroutine(leftLegCoroutine);
+				leftLegCoroutine = StartCoroutine(ChangeHold(leftLeg, leftFootIKTarget, hold));
+				leftLeg = hold;
+				continue;
+			}
+
+			currentDist = Vector3.Distance(rightLegIdealPosition.transform.position, rightLeg.transform.position);
+			dist = Vector3.Distance(rightLegIdealPosition.transform.position, hold.transform.position);
+			if (dist < currentDist)
+			{
+				if (rightLegCoroutine != null) StopCoroutine(rightLegCoroutine);
+				rightLegCoroutine = StartCoroutine(ChangeHold(rightLeg, rightFootIKTarget, hold));
+				rightLeg = hold;
+				continue;
+			}	
+		}
+	}
+
+	void OnDrawGizmos()
+    {
+        Gizmos.color = new Color(0f, 1f, 0f, 0.5f);
+        Gizmos.DrawWireSphere(GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest).position, holdReachDistance);
+    }
 }
