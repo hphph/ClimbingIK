@@ -169,7 +169,9 @@ public class MeshEdgeDetection : MonoBehaviour
                 {
                     var tangent = CalculateTangent(point.Item2);
                     var bitangent = CalculateBitangent(point.Item2);
+                    var triangleNormal = CalculateNormal(tangent, bitangent);
                     Debug.DrawLine(point.Item1, point.Item1 + TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent) * 0.1f, Color.magenta, 100f);
+                    Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
                 }
             }
         }
@@ -196,7 +198,7 @@ public class MeshEdgeDetection : MonoBehaviour
         Vector2 deltaUV2 = uv2 - uv0;
         float r = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x);
         Vector3 tangent = (deltaPos1 * deltaUV2.y - deltaPos2 * deltaUV1.y) * r;
-        return tangent.normalized;
+        return transform.TransformVector(tangent).normalized;
     }
 
     Vector3 CalculateBitangent(int triangleIndex)
@@ -215,7 +217,7 @@ public class MeshEdgeDetection : MonoBehaviour
         Vector2 deltaUV2 = uv2 - uv0;
         float r = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x);
         Vector3 bitangent = (deltaPos2 * deltaUV1.x - deltaPos1 * deltaUV2.x) * r;
-        return bitangent.normalized;
+        return transform.TransformVector(bitangent).normalized;
     }
 
     Vector3 CalculateNormal(Vector3 tangent, Vector3 bitangent)
