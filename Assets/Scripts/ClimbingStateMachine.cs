@@ -40,8 +40,8 @@ public class ClimbingStateMachine
     void InitStates()
     {
         climbingState = new ClimbingStates.Climb(this);
-        freeState = new ClimbingStates.Free();
-        fallingState = new ClimbingStates.Fall();
+        freeState = new ClimbingStates.Free(this);
+        fallingState = new ClimbingStates.Fall(this);
         finishingState = new ClimbingStates.Finish();
     }
 

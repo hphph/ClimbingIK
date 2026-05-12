@@ -1241,7 +1241,7 @@ MonoBehaviour:
   holdAngleThreshold: 30
   laticeSize: 200
   useRadiusInThreshold: 1
-  useAdditionalHelpingPoints: 1
+  useAdditionalHelpingPoints: 0
   normalMask: {fileID: 2800000, guid: 7798dd979f9a38a4ab4c07c1e45d841a, type: 3}
   holdPrefab: {fileID: 3777798239519863478, guid: b9c2e1995e534c349bcf1d5d3cebdd43, type: 3}
 --- !u!64 &613164033
@@ -5771,6 +5771,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   movementSpeed: 2
+  fallingSpeed: 5
   distanceFromWall: 0.3
   holdReachDistance: 1
   holdChangeSpeed: 1
@@ -5788,6 +5789,7 @@ MonoBehaviour:
   leftLegIdealPosition: {fileID: 128694873}
   rightLegIdealPosition: {fileID: 1564012669}
   initialClimbingState: 0
+  ikRig: {fileID: 1795701113}
 --- !u!4 &8153382291487977777
 Transform:
   m_ObjectHideFlags: 0

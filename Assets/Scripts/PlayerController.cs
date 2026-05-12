@@ -2,11 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations.Rigging;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
 	public float movementSpeed;
+	public float fallingSpeed;
 	public float distanceFromWall;
 	public float holdReachDistance;
 	public float holdChangeSpeed;
@@ -15,6 +17,7 @@ public class PlayerController : MonoBehaviour
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
 	public ClimbingStateMachine.StateType initialClimbingState;
+	public Rig ikRig;
 
 
 	InputAction moveAction;
@@ -25,6 +28,8 @@ public class PlayerController : MonoBehaviour
 	LimbTarget leftHandCollider, rightHandCollider, leftFootCollider, rightFootCollider;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
 	Coroutine leftArmCoroutine, rightArmCoroutine, leftLegCoroutine, rightLegCoroutine;
+
+	Queue<Coroutine> holdChangeQueue;
 
 
 	void Start()
@@ -156,6 +161,21 @@ public class PlayerController : MonoBehaviour
 				continue;
 			}	
 		}
+	}
+
+	public void FallStart()
+	{
+		ikRig.weight = 0;
+	}
+
+	public void Falling()
+	{
+		transform.position += -transform.up * fallingSpeed * Time.deltaTime;
+	}
+
+	public bool IsGrounded()
+	{
+		return Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.RightFoot).position, -transform.up, 0.1f);
 	}
 
 	void OnDrawGizmos()

@@ -4,24 +4,33 @@ namespace ClimbingStates
 {
     public class Free : IClimbingState
     {
+        ClimbingStateMachine climbingStateMachine;
+        PlayerController playerController;
+
+        public Free(ClimbingStateMachine stateMachine)
+        {
+            climbingStateMachine = stateMachine;
+            playerController = stateMachine.PlayerController;
+        }
+
         public void OnEnter()
         {
-            throw new System.NotImplementedException();
+            Debug.Log("Free OnEnter()");
         }
 
         public void OnExit()
         {
-            throw new System.NotImplementedException();
+            Debug.Log("Free OnExit()");
         }
 
         public void OnFixedUpdate()
         {
-            throw new System.NotImplementedException();
+            return;
         }
 
         public void OnUpdate()
         {
-            throw new System.NotImplementedException();
+            return;
         }
     }
 
