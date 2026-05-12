@@ -1236,7 +1236,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   angleThreshold: 35
+  initialHoldDensityRadius: 0.5
+  otherHoldDensityRadius: 0.75
+  holdAngleThreshold: 30
+  laticeSize: 200
+  useRadiusInThreshold: 1
+  useAdditionalHelpingPoints: 1
   normalMask: {fileID: 2800000, guid: 7798dd979f9a38a4ab4c07c1e45d841a, type: 3}
+  holdPrefab: {fileID: 3777798239519863478, guid: b9c2e1995e534c349bcf1d5d3cebdd43, type: 3}
+--- !u!64 &613164033
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 613164025}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -8182062588088536986, guid: 0a48ca2519452c843a156e6aece42290, type: 3}
 --- !u!1001 &623446699
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1575,6 +1604,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0a48ca2519452c843a156e6aece42290, type: 3}
       insertIndex: -1
       addedObject: {fileID: 613164029}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0a48ca2519452c843a156e6aece42290, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 613164033}
   m_SourcePrefab: {fileID: 100100000, guid: 0a48ca2519452c843a156e6aece42290, type: 3}
 --- !u!1 &775813228
 GameObject:
@@ -1992,13 +2024,20 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1007269338}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 58be01b1664f0bd47a63cc3cd7cf8d3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeshEdgeDetection
   angleThreshold: 35
+  initialHoldDensityRadius: 0
+  otherHoldDensityRadius: 0
+  holdAngleThreshold: 1
+  laticeSize: 0
+  useRadiusInThreshold: 0
+  useAdditionalHelpingPoints: 0
   normalMask: {fileID: 2800000, guid: 496cec4bace33904c95a5a794f8d657a, type: 3}
+  holdPrefab: {fileID: 0}
 --- !u!1 &1043581759
 GameObject:
   m_ObjectHideFlags: 0
@@ -5748,6 +5787,7 @@ MonoBehaviour:
   rightArmIdealPosition: {fileID: 1043654045}
   leftLegIdealPosition: {fileID: 128694873}
   rightLegIdealPosition: {fileID: 1564012669}
+  initialClimbingState: 0
 --- !u!4 &8153382291487977777
 Transform:
   m_ObjectHideFlags: 0

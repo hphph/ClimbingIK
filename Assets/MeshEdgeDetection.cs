@@ -5,7 +5,16 @@ using UnityEngine;
 public class MeshEdgeDetection : MonoBehaviour
 {
     public float angleThreshold;
+    [Space]
+    public float initialHoldDensityRadius;
+    public float otherHoldDensityRadius;
+    public float holdAngleThreshold;
+    public int laticeSize;
+    public bool useRadiusInThreshold;
+    public bool useAdditionalHelpingPoints;
+    [Space]
     public Texture2D normalMask;
+    public GameObject holdPrefab;
     Mesh mesh;
 
     void Start()
@@ -157,9 +166,12 @@ public class MeshEdgeDetection : MonoBehaviour
 
         int sizeU = normalMask.width;
         int sizeV = normalMask.height;
-        for (int u = 0; u < sizeU; u+=100)
+        List<Vector3> createdHoldsPosition = new List<Vector3>();
+
+        // Initial "good spots" for holds determined by the normal map
+        for (int u = 0; u < sizeU; u+=laticeSize)
         {
-            for (int v = 0; v < sizeV; v+=100)
+            for (int v = 0; v < sizeV; v+=laticeSize)
             {
                 Vector2 uvPos = new Vector2((u + 0.5f) / sizeU, (v + 0.5f) / sizeV);
                 Color normalColor = normalMask.GetPixel(u, v);
@@ -170,6 +182,60 @@ public class MeshEdgeDetection : MonoBehaviour
                     var tangent = CalculateTangent(point.Item2);
                     var bitangent = CalculateBitangent(point.Item2);
                     var triangleNormal = CalculateNormal(tangent, bitangent);
+                    if(Vector3.Dot(triangleNormal, TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent)) >= Mathf.Cos(holdAngleThreshold * Mathf.Deg2Rad))
+                    {
+                        continue;
+                    }
+                    if (useRadiusInThreshold)
+                    {
+                        float distanceToOtherPoints = float.MaxValue;
+                        foreach (var otherPoint in createdHoldsPosition)
+                        {
+                            float distance = Vector3.Distance(point.Item1, otherPoint);
+                            distanceToOtherPoints = Mathf.Min(distanceToOtherPoints, distance);
+                        }
+                        if (distanceToOtherPoints < initialHoldDensityRadius)
+                        {
+                            continue;
+                        }
+                    }
+                    createdHoldsPosition.Add(point.Item1);
+                    Instantiate(holdPrefab, point.Item1, Quaternion.identity);
+                    Debug.DrawLine(point.Item1, point.Item1 + TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent) * 0.1f, Color.magenta, 100f);
+                    Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
+                }
+            }
+        }
+        if (!useAdditionalHelpingPoints)
+        {
+            return;
+        }
+        // Additional helping points not based on the normal map
+        for (int u = 0; u < sizeU; u+=laticeSize)
+        {
+            for (int v = 0; v < sizeV; v+=laticeSize)
+            {
+                Vector2 uvPos = new Vector2((u + 0.5f) / sizeU, (v + 0.5f) / sizeV);
+                Color normalColor = normalMask.GetPixel(u, v);
+                Vector3 normal = DecodeNormal(normalColor);
+                var listPoint = UVToWorld(uvPos, mesh.uv, mesh.vertices, mesh.triangles);
+                foreach (var point in listPoint)
+                {
+                    var tangent = CalculateTangent(point.Item2);
+                    var bitangent = CalculateBitangent(point.Item2);
+                    var triangleNormal = CalculateNormal(tangent, bitangent);
+                    float distanceToOtherPoints = float.MaxValue;
+                    foreach (var otherPoint in createdHoldsPosition)
+                    {
+                        float distance = Vector3.Distance(point.Item1, otherPoint);
+                        distanceToOtherPoints = Mathf.Min(distanceToOtherPoints, distance);
+                    }
+                    if (distanceToOtherPoints < otherHoldDensityRadius)
+                    {
+                        continue;
+                    }
+                    createdHoldsPosition.Add(point.Item1);
+                    Instantiate(holdPrefab, point.Item1, Quaternion.identity);
                     Debug.DrawLine(point.Item1, point.Item1 + TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent) * 0.1f, Color.magenta, 100f);
                     Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
                 }
@@ -232,6 +298,6 @@ public class MeshEdgeDetection : MonoBehaviour
                                     tangent.z, bitangent.z, normal.z);
         float3 localPos = new float3(transformPoint.x, transformPoint.y, transformPoint.z);
         float3 worldPos = math.mul(TBN, localPos);
-        return new Vector3(worldPos.x, worldPos.y, worldPos.z);
+        return new Vector3(worldPos.x, worldPos.y, worldPos.z).normalized;
     }
 }

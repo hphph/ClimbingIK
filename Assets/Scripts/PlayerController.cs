@@ -14,20 +14,26 @@ public class PlayerController : MonoBehaviour
 	public ClimbingHold leftArm, rightArm, leftLeg, rightLeg;
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
+	public ClimbingStateMachine.StateType initialClimbingState;
 
 
-	LimbTarget leftHandCollider, rightHandCollider, leftFootCollider, rightFootCollider;
 	InputAction moveAction;
 	Rigidbody rb;
 	Animator animator;
+	ClimbingStateMachine climbingStateMachine;
+
+	LimbTarget leftHandCollider, rightHandCollider, leftFootCollider, rightFootCollider;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
 	Coroutine leftArmCoroutine, rightArmCoroutine, leftLegCoroutine, rightLegCoroutine;
+
 
 	void Start()
 	{
 		rb = GetComponent<Rigidbody>();
 		animator = GetComponent<Animator>();
+		climbingStateMachine = new ClimbingStateMachine(this, initialClimbingState);
 
+		
 		leftHandIKTarget.transform.position = leftArm.transform.position;
 		rightHandIKTarget.transform.position = rightArm.transform.position;
 		leftFootIKTarget.transform.position = leftLeg.transform.position;
@@ -56,35 +62,44 @@ public class PlayerController : MonoBehaviour
 	}
 
 	void FixedUpdate()
-	{
-		Collider[] hitColliders = Physics.OverlapSphere(transform.position, holdReachDistance, LayerMask.GetMask("ClimbingHold"));
-		foreach (ClimbingHold hold in nearbyHolds)
-		{
-			if (hold.CurrentState != ClimbingHold.HoldState.InUse) hold.CurrentState = ClimbingHold.HoldState.Free;
-		}
-		nearbyHolds.Clear();
-		foreach (Collider collider in hitColliders)
-		{
-			ClimbingHold climbingHold = collider.GetComponent<ClimbingHold>();
-			if (climbingHold.CurrentState != ClimbingHold.HoldState.InUse) climbingHold.CurrentState = ClimbingHold.HoldState.InView;
-			nearbyHolds.Add(climbingHold);
-		}
-	}
+    {
+        climbingStateMachine.CurrentState.OnFixedUpdate();
+    }
 
-	void Update()
-	{
-		Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
-		// Vector2 moveVec = moveAction.ReadValue<Vector2>();
+    void Update()
+    {
+        climbingStateMachine.CurrentState.OnUpdate();
+    }
 
-		transform.position += (transform.up * moveVec.y + transform.right * moveVec.x) * movementSpeed * Time.deltaTime;
-		if (!leftHandCollider.IsConnected || !rightHandCollider.IsConnected || !leftFootCollider || !rightFootCollider)
-			transform.position -= (transform.up * moveVec.y + transform.right * moveVec.x) * movementSpeed * Time.deltaTime;
-		Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo);
-		transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * 0.15f;
-		UpdateInUseHolds();
-	}
+    public void AssignNearbyHolds()
+    {
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, holdReachDistance, LayerMask.GetMask("ClimbingHold"));
+        foreach (ClimbingHold hold in nearbyHolds)
+        {
+            if (hold.CurrentState != ClimbingHold.HoldState.InUse) hold.CurrentState = ClimbingHold.HoldState.Free;
+        }
+        nearbyHolds.Clear();
+        foreach (Collider collider in hitColliders)
+        {
+            ClimbingHold climbingHold = collider.GetComponent<ClimbingHold>();
+            if (climbingHold.CurrentState != ClimbingHold.HoldState.InUse) climbingHold.CurrentState = ClimbingHold.HoldState.InView;
+            nearbyHolds.Add(climbingHold);
+        }
+    }
 
-	IEnumerator ChangeHold(ClimbingHold oldHold, GameObject target, ClimbingHold newHold)
+    public void ClimbingMovement()
+    {
+        Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+        // Vector2 moveVec = moveAction.ReadValue<Vector2>();
+
+        transform.position += (transform.up * moveVec.y + transform.right * moveVec.x) * movementSpeed * Time.deltaTime;
+        if (!leftHandCollider.IsConnected || !rightHandCollider.IsConnected || !leftFootCollider || !rightFootCollider)
+            transform.position -= (transform.up * moveVec.y + transform.right * moveVec.x) * movementSpeed * Time.deltaTime;
+        Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo);
+        transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * 0.15f;
+    }
+
+    IEnumerator ChangeHold(ClimbingHold oldHold, GameObject target, ClimbingHold newHold)
 	{
 		oldHold.CurrentState = ClimbingHold.HoldState.Free;
 		newHold.CurrentState = ClimbingHold.HoldState.InUse;
@@ -95,7 +110,7 @@ public class PlayerController : MonoBehaviour
 		}
 	}
 
-	void UpdateInUseHolds()
+	public void UpdateInUseHolds()
 	{
 		foreach(ClimbingHold hold in nearbyHolds)
 		{
