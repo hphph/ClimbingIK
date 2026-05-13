@@ -25,12 +25,16 @@ namespace ClimbingStates
 
         public void OnFixedUpdate()
         {
-            return;
+            playerController.FreeMovement();
         }
 
         public void OnUpdate()
         {
-            return;
+            playerController.AssignNearbyHolds();
+            if (Input.GetKeyDown(KeyCode.Space) && playerController.CanGrabHold())
+            {
+                climbingStateMachine.Transition(climbingStateMachine.ClimbingState);
+            }
         }
     }
 

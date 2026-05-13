@@ -15,12 +15,12 @@ namespace ClimbingStates
 
         public void OnEnter()
         {
-            Debug.Log("Climb OnEnter()");
+            playerController.InitializeIKTargets();
         }
 
         public void OnExit()
         {
-            Debug.Log("Climb OnExit()");
+            playerController.ClearHolds();
 
         }
 
