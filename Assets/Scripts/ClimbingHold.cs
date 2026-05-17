@@ -43,15 +43,6 @@ public class ClimbingHold : MonoBehaviour
 		holdRenderer = GetComponent<Renderer>();
 		originalMaterial = holdRenderer.material;
 	}
-
-
-	void OnCollisionEnter(Collision collision)
-	{
-		if (collision.gameObject.CompareTag("Player"))
-		{
-			
-		}
-	}
 }
 
 
