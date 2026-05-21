@@ -15,17 +15,41 @@ public class MeshEdgeDetection : MonoBehaviour
     [Space]
     public Texture2D normalMask;
     public GameObject holdPrefab;
+    [Space]
+    public HoldPositions holdsToLoad;
+    public bool saveGeneratedHoldsToAsset;
+
     Mesh mesh;
+    List<Vector3> generatedHoldPositions;
+    bool holdsGenerated = false;
 
     void Start()
     {
         mesh = GetComponent<MeshFilter>().mesh;
+        generatedHoldPositions = new List<Vector3>();
 
         Vector3[] vertices = mesh.vertices;
         int[] triangles = mesh.triangles;
         Vector2[] uv = mesh.uv;
         SharpEdges(vertices, triangles);
-        PointSampleWithNormalMask();
+        if (holdsToLoad != null)
+        {
+            LoadGeneratedHoldPositions();
+        }
+        else
+        {
+            PointSampleWithNormalMask();
+            holdsGenerated = true;
+        }
+    }
+
+    void Update()
+    {
+        if (holdsGenerated && saveGeneratedHoldsToAsset)
+        {
+            SaveHoldsPositions();
+            saveGeneratedHoldsToAsset = false;
+        }
     }
 
     private void SharpEdges(Vector3[] vertices, int[] triangles)
@@ -200,7 +224,8 @@ public class MeshEdgeDetection : MonoBehaviour
                         }
                     }
                     createdHoldsPosition.Add(point.Item1);
-                    Instantiate(holdPrefab, point.Item1, Quaternion.identity);
+                    var hold = Instantiate(holdPrefab, point.Item1, Quaternion.identity, transform);
+                    generatedHoldPositions.Add(hold.transform.localPosition);
                     Debug.DrawLine(point.Item1, point.Item1 + TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent) * 0.1f, Color.magenta, 100f);
                     Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
                 }
@@ -235,7 +260,8 @@ public class MeshEdgeDetection : MonoBehaviour
                         continue;
                     }
                     createdHoldsPosition.Add(point.Item1);
-                    Instantiate(holdPrefab, point.Item1, Quaternion.identity);
+                    var hold = Instantiate(holdPrefab, point.Item1, Quaternion.identity, transform);
+                    generatedHoldPositions.Add(hold.transform.localPosition);
                     Debug.DrawLine(point.Item1, point.Item1 + TangentSpaceToWorldSpace(normal, CalculateNormal(tangent, bitangent), tangent, bitangent) * 0.1f, Color.magenta, 100f);
                     Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
                 }
@@ -299,5 +325,24 @@ public class MeshEdgeDetection : MonoBehaviour
         float3 localPos = new float3(transformPoint.x, transformPoint.y, transformPoint.z);
         float3 worldPos = math.mul(TBN, localPos);
         return new Vector3(worldPos.x, worldPos.y, worldPos.z).normalized;
+    }
+
+    public void SaveHoldsPositions()
+    {
+        HoldPositions holdPositions = ScriptableObject.CreateInstance<HoldPositions>();
+        holdPositions.positions = generatedHoldPositions.ToArray();
+        #if UNITY_EDITOR
+        string fileID = GUID.Generate().ToString();
+        UnityEditor.AssetDatabase.CreateAsset(holdPositions, $"Assets/ScriptableObjects/HoldPositions_{fileID}.asset");
+        UnityEditor.AssetDatabase.SaveAssets();
+        #endif
+    }
+
+    public void LoadGeneratedHoldPositions()
+    {
+        foreach (var position in holdsToLoad.positions)
+        {
+            Instantiate(holdPrefab, transform.TransformPoint(position), Quaternion.identity, transform);
+        }
     }
 }
