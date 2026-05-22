@@ -443,7 +443,6 @@ Transform:
   - {fileID: 1751938143}
   - {fileID: 49708997}
   - {fileID: 775813232}
-  - {fileID: 190379035}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &128694873
@@ -565,13 +564,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 190379034}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.1599998, z: -3.1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 12.336, y: 2.49, z: 3.79}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 330585546}
-  m_Father: {fileID: 90433936}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &190379036
 MonoBehaviour:
@@ -642,7 +641,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
   TrackerSettings:
-    BindingMode: 4
+    BindingMode: 1
     PositionDamping: {x: 1, y: 1, z: 1}
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
@@ -1235,7 +1234,7 @@ MonoBehaviour:
   useAdditionalHelpingPoints: 0
   normalMask: {fileID: 2800000, guid: 7798dd979f9a38a4ab4c07c1e45d841a, type: 3}
   holdPrefab: {fileID: 3777798239519863478, guid: b9c2e1995e534c349bcf1d5d3cebdd43, type: 3}
-  holdsToLoad: {fileID: 0}
+  holdsToLoad: {fileID: 11400000, guid: d89928c1622a47c42886f4f0e0d2d349, type: 2}
   saveGeneratedHoldsToAsset: 0
 --- !u!64 &613164033
 MeshCollider:
@@ -6309,6 +6308,7 @@ SceneRoots:
   - {fileID: 90433936}
   - {fileID: 843696038}
   - {fileID: 1938772580}
+  - {fileID: 190379035}
   - {fileID: 1226670024}
   - {fileID: 2056850759}
   - {fileID: 623446699}

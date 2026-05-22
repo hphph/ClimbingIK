@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
@@ -120,6 +119,28 @@ public class PlayerController : MonoBehaviour
         transform.position += movementDirection * movementSpeed * Time.deltaTime;
         Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo);
         transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * 0.15f;
+		Vector3 handVec = rightArm.transform.position - leftArm.transform.position;
+
+		// Project onto XZ plane
+		Vector3 handVecXZ = new Vector3(handVec.x, 0f, handVec.z);
+
+		if (handVecXZ.sqrMagnitude > 0.0001f)
+		{
+			handVecXZ.Normalize();
+
+			// Perpendicular on XZ plane
+			Vector3 bodyNormal = new Vector3(-handVecXZ.z, 0f, handVecXZ.x);
+			// Or the opposite direction:
+			// Vector3 bodyNormal = new Vector3(handVecXZ.z, 0f, -handVecXZ.x);
+
+			Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, handVecXZ, Color.blue);
+			Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, bodyNormal, Color.green);
+			Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, bodyNormal, Color.red);
+
+			Quaternion targetRotation = Quaternion.LookRotation(bodyNormal, transform.up);
+			Debug.Log($"Target rotation: {targetRotation.eulerAngles}");
+			transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 50f);
+		}
     }
 
     private Vector3 HoldBalance(Vector3 movementDirection)
