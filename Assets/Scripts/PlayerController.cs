@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
 
 	ClimbingHold leftArm, rightArm, leftLeg, rightLeg;
 	ClimbingHold[] currentUsedHolds => new ClimbingHold[] { leftArm, rightArm, leftLeg, rightLeg };
+	ClimbingHold swingHold;
 	Transform[] limbTransforms;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
 	Coroutine leftArmCoroutine, rightArmCoroutine, leftLegCoroutine, rightLegCoroutine;
@@ -68,14 +69,14 @@ public class PlayerController : MonoBehaviour
         leftLeg.CurrentState = ClimbingHold.HoldState.InUse;
         rightLeg.CurrentState = ClimbingHold.HoldState.InUse;
 
-		Vector3 intersectionPoint = new Vector3(
+		Vector3 centroid = new Vector3(
             (leftArm.transform.position.x + rightArm.transform.position.x + leftLeg.transform.position.x + rightLeg.transform.position.x) / 4f,
-            ((leftArm.transform.position.y + rightArm.transform.position.y + leftLeg.transform.position.y + rightLeg.transform.position.y) / 4f) - 1f,
-            ((leftArm.transform.position.z + rightArm.transform.position.z + leftLeg.transform.position.z + rightLeg.transform.position.z) / 4f) +
-            leftArm.transform.forward.z * 1.8f
+            (leftArm.transform.position.y + rightArm.transform.position.y + leftLeg.transform.position.y + rightLeg.transform.position.y) / 4f,
+            (leftArm.transform.position.z + rightArm.transform.position.z + leftLeg.transform.position.z + rightLeg.transform.position.z) / 4f
         );
 
-        transform.position = intersectionPoint;
+		centroid -= transform.forward * distanceFromWall;
+        transform.position = centroid;
 		ikRig.weight = 1;
     }
 
@@ -280,6 +281,39 @@ public class PlayerController : MonoBehaviour
 				continue;
 			}	
 		}
+	}
+
+	public void InitializeSwingHold()
+	{
+		AssignNearbyHolds();
+		swingHold = null;
+		Vector3 swingIdealPos = (leftArmIdealPosition.transform.position + rightArmIdealPosition.transform.position)/2f;
+		float dist = float.MaxValue;
+		foreach (ClimbingHold hold in nearbyHolds)
+		{
+			float currentDist = Vector3.Distance(hold.transform.position, swingIdealPos);
+			if(currentDist < dist)
+			{
+				dist = currentDist;
+				swingHold = hold;
+			}
+		}
+		swingHold.CurrentState = ClimbingHold.HoldState.InUse;
+		StartCoroutine((new[] {
+			ChangeHold(swingHold, leftHandIKTarget, swingHold),
+			ChangeHold(swingHold, rightHandIKTarget, swingHold)
+			}).GetEnumerator());
+
+	}
+
+	public void SwingMovement()
+	{
+		Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+		Vector3 dir = transform.position - swingHold.transform.position; 
+		Vector3 movementDirection = transform.right * moveVec.x;
+		Vector3 gravitation = -transform.right * Vector3.Dot(dir.normalized, Vector3.right);
+		transform.position += gravitation + movementDirection * movementSpeed * Time.deltaTime;
+		transform.rotation = Quaternion.LookRotation(transform.forward, -dir);
 	}
 
 	public void FallStart()

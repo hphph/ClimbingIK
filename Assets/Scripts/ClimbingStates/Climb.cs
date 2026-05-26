@@ -34,6 +34,7 @@ namespace ClimbingStates
             playerController.ClimbingMovement();
             playerController.UpdateInUseHolds();
             if(Input.GetKeyDown(KeyCode.Space)) climbingStateMachine.Transition(climbingStateMachine.FallingState);
+            if(Input.GetKeyDown(KeyCode.LeftShift)) climbingStateMachine.Transition(climbingStateMachine.SwingState);
         }
     }
 }

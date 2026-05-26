@@ -2,7 +2,7 @@ using System;
 
 public class ClimbingStateMachine
 {
-    public enum StateType { Climb, Free, Fall, Finish }
+    public enum StateType { Climb, Free, Fall, Finish, Swing }
 
     IClimbingState currentState;
     PlayerController playerController;
@@ -11,13 +11,14 @@ public class ClimbingStateMachine
     ClimbingStates.Free freeState;
     ClimbingStates.Fall fallingState;
     ClimbingStates.Finish finishingState;
-
+    ClimbingStates.Swing swingState;
 
     public IClimbingState CurrentState => currentState;
     public ClimbingStates.Climb ClimbingState => climbingState;
     public ClimbingStates.Free FreeState => freeState;
     public ClimbingStates.Fall FallingState => fallingState;
     public ClimbingStates.Finish FinishingState => finishingState;
+    public ClimbingStates.Swing SwingState => swingState;
 
     public PlayerController PlayerController => playerController;
 
@@ -32,6 +33,7 @@ public class ClimbingStateMachine
             StateType.Free => freeState,
             StateType.Fall => fallingState,
             StateType.Finish => finishingState,
+            StateType.Swing => swingState,
             _ => throw new ArgumentOutOfRangeException(nameof(initialState),  $"Not expected state value: {initialState}")
         };
         currentState.OnEnter();
@@ -43,6 +45,7 @@ public class ClimbingStateMachine
         freeState = new ClimbingStates.Free(this);
         fallingState = new ClimbingStates.Fall(this);
         finishingState = new ClimbingStates.Finish();
+        swingState = new ClimbingStates.Swing(this);
     }
 
     public void Transition(IClimbingState newState)
