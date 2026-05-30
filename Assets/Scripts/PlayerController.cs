@@ -13,9 +13,15 @@ public class PlayerController : MonoBehaviour
 	public float distanceFromWall;
 	public float holdReachDistance;
 	public float holdChangeSpeed;
+	[Header("Swing")]
+	[Range(0.1f, 5f)] public float distanceFromSwingHold;
+	[Range(0.1f, 30f)] public float swingSpeed;
+	[Range(0.1f, 10f)] public float gravityFactor;
+	[Range(0f, 1f)] public float swingDamping;
+	[Space]
+	public ClimbingStateMachine.StateType initialClimbingState;
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
-	public ClimbingStateMachine.StateType initialClimbingState;
 	public Rig ikRig;
 
 
@@ -27,6 +33,7 @@ public class PlayerController : MonoBehaviour
 	ClimbingHold leftArm, rightArm, leftLeg, rightLeg;
 	ClimbingHold[] currentUsedHolds => new ClimbingHold[] { leftArm, rightArm, leftLeg, rightLeg };
 	ClimbingHold swingHold;
+	Vector3 swingVelocity;
 	Transform[] limbTransforms;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
 	Coroutine leftArmCoroutine, rightArmCoroutine, leftLegCoroutine, rightLegCoroutine;
@@ -119,7 +126,7 @@ public class PlayerController : MonoBehaviour
 		movementDirection = HoldBalance(movementDirection);
         transform.position += movementDirection * movementSpeed * Time.deltaTime;
         Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo);
-        transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * 0.15f;
+        transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * Time.deltaTime * 10f;
 		Vector3 handVec = rightArm.transform.position - leftArm.transform.position;
 
 		// Project onto XZ plane
@@ -286,6 +293,7 @@ public class PlayerController : MonoBehaviour
 	public void InitializeSwingHold()
 	{
 		AssignNearbyHolds();
+		swingVelocity = Vector3.zero;
 		swingHold = null;
 		Vector3 swingIdealPos = (leftArmIdealPosition.transform.position + rightArmIdealPosition.transform.position)/2f;
 		float dist = float.MaxValue;
@@ -309,11 +317,26 @@ public class PlayerController : MonoBehaviour
 	public void SwingMovement()
 	{
 		Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
-		Vector3 dir = transform.position - swingHold.transform.position; 
+
+		Vector3 chestToHold = swingHold.transform.position - transform.position; 
 		Vector3 movementDirection = transform.right * moveVec.x;
-		Vector3 gravitation = -transform.right * Vector3.Dot(dir.normalized, Vector3.right);
-		transform.position += gravitation + movementDirection * movementSpeed * Time.deltaTime;
-		transform.rotation = Quaternion.LookRotation(transform.forward, -dir);
+		Vector3 gravitation = Physics.gravity.normalized * gravityFactor;
+
+		Vector3 acceleration = Vector3.ProjectOnPlane(gravitation + movementDirection * swingSpeed, chestToHold);
+
+		swingVelocity = Vector3.ProjectOnPlane(swingVelocity, chestToHold);
+		swingVelocity += acceleration * Time.deltaTime;
+		swingVelocity *= Mathf.Max(0f, 1f - swingDamping * Time.deltaTime);
+
+		Vector3 nextPosition = transform.position + swingVelocity * Time.deltaTime;
+		Vector3 nextHoldDirection = nextPosition - swingHold.transform.position;
+		nextHoldDirection.Normalize();
+		transform.position = swingHold.transform.position + nextHoldDirection * distanceFromSwingHold;
+		swingVelocity = Vector3.ProjectOnPlane(swingVelocity, nextHoldDirection);
+
+		Vector3 forward = Vector3.ProjectOnPlane(transform.forward, nextHoldDirection);
+		Quaternion targetRotation = Quaternion.LookRotation(forward.normalized, -nextHoldDirection);
+		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 20f);
 	}
 
 	public void FallStart()

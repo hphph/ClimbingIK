@@ -30,7 +30,6 @@ namespace ClimbingStates
         public void OnUpdate()
         {
             playerController.SwingMovement();
-            
         }
     }
 }

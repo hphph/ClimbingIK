@@ -6041,6 +6041,11 @@ MonoBehaviour:
   distanceFromWall: 0.3
   holdReachDistance: 1
   holdChangeSpeed: 2
+  distanceFromSwingHold: 1
+  swingSpeed: 2
+  gravityFactor: 6
+  swingDamping: 0.7
+  initialClimbingState: 2
   leftHandIKTarget: {fileID: 1043581759}
   rightHandIKTarget: {fileID: 775813228}
   leftFootIKTarget: {fileID: 1751938139}
@@ -6049,7 +6054,6 @@ MonoBehaviour:
   rightArmIdealPosition: {fileID: 1043654045}
   leftLegIdealPosition: {fileID: 128694873}
   rightLegIdealPosition: {fileID: 1564012669}
-  initialClimbingState: 2
   ikRig: {fileID: 1795701113}
 --- !u!54 &8005628041840519446
 Rigidbody:
