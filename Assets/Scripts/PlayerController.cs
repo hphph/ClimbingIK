@@ -33,7 +33,7 @@ public class PlayerController : MonoBehaviour
 	ClimbingHold leftArm, rightArm, leftLeg, rightLeg;
 	ClimbingHold[] currentUsedHolds => new ClimbingHold[] { leftArm, rightArm, leftLeg, rightLeg };
 	ClimbingHold swingHold;
-	Vector3 swingVelocity;
+	Vector3 currentVelocity;
 	Transform[] limbTransforms;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
 	Coroutine leftArmCoroutine, rightArmCoroutine, leftLegCoroutine, rightLegCoroutine;
@@ -292,8 +292,9 @@ public class PlayerController : MonoBehaviour
 
 	public void InitializeSwingHold()
 	{
+		// ClearHolds();
 		AssignNearbyHolds();
-		swingVelocity = Vector3.zero;
+		currentVelocity = Vector3.zero;
 		swingHold = null;
 		Vector3 swingIdealPos = (leftArmIdealPosition.transform.position + rightArmIdealPosition.transform.position)/2f;
 		float dist = float.MaxValue;
@@ -324,15 +325,15 @@ public class PlayerController : MonoBehaviour
 
 		Vector3 acceleration = Vector3.ProjectOnPlane(gravitation + movementDirection * swingSpeed, chestToHold);
 
-		swingVelocity = Vector3.ProjectOnPlane(swingVelocity, chestToHold);
-		swingVelocity += acceleration * Time.deltaTime;
-		swingVelocity *= Mathf.Max(0f, 1f - swingDamping * Time.deltaTime);
+		currentVelocity = Vector3.ProjectOnPlane(currentVelocity, chestToHold);
+		currentVelocity += acceleration * Time.deltaTime;
+		currentVelocity *= Mathf.Max(0f, 1f - swingDamping * Time.deltaTime);
 
-		Vector3 nextPosition = transform.position + swingVelocity * Time.deltaTime;
+		Vector3 nextPosition = transform.position + currentVelocity * Time.deltaTime;
 		Vector3 nextHoldDirection = nextPosition - swingHold.transform.position;
 		nextHoldDirection.Normalize();
 		transform.position = swingHold.transform.position + nextHoldDirection * distanceFromSwingHold;
-		swingVelocity = Vector3.ProjectOnPlane(swingVelocity, nextHoldDirection);
+		currentVelocity = Vector3.ProjectOnPlane(currentVelocity, nextHoldDirection);
 
 		Vector3 forward = Vector3.ProjectOnPlane(transform.forward, nextHoldDirection);
 		Quaternion targetRotation = Quaternion.LookRotation(forward.normalized, -nextHoldDirection);
@@ -346,12 +347,17 @@ public class PlayerController : MonoBehaviour
 
 	public void Falling()
 	{
-		transform.position += -transform.up * fallingSpeed * Time.deltaTime;
+		Vector3 gravitation = Physics.gravity.normalized * gravityFactor;
+		currentVelocity += gravitation * Time.deltaTime;
+		transform.position = transform.position + currentVelocity * Time.deltaTime;
+
+		Quaternion targetRotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 10f);
 	}
 
 	public bool IsGrounded()
 	{
-		return Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.RightFoot).position, -transform.up, 0.1f);
+		return Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.RightFoot).position, Vector3.down, 0.1f);
 	}
 
 	public void FreeMovement()
@@ -377,6 +383,19 @@ public class PlayerController : MonoBehaviour
 		rightArm = null;
 		leftLeg = null;
 		rightLeg = null;
+		foreach (ClimbingHold hold in nearbyHolds)
+		{
+			hold.CurrentState = ClimbingHold.HoldState.Free;
+		}
+		nearbyHolds.Clear();
+	}
+
+	public void ClearSwingHold()
+	{
+		swingHold.CurrentState = ClimbingHold.HoldState.Free;
+		swingHold = null;
+		leftArm = null;
+		rightArm = null;
 		foreach (ClimbingHold hold in nearbyHolds)
 		{
 			hold.CurrentState = ClimbingHold.HoldState.Free;

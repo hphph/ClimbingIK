@@ -26,6 +26,7 @@ namespace ClimbingStates
 
         public void OnFixedUpdate()
         {
+            playerController.AssignNearbyHolds();
             if (playerController.IsGrounded()) 
             {
                 climbingStateMachine.Transition(climbingStateMachine.FreeState);
@@ -36,7 +37,10 @@ namespace ClimbingStates
 
         public void OnUpdate()
         {
-            return;
+            if (Input.GetKeyDown(KeyCode.Space) && playerController.CanGrabHold())
+            {
+                climbingStateMachine.Transition(climbingStateMachine.ClimbingState);
+            }
         }
     }
 }

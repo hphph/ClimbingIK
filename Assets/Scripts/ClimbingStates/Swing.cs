@@ -20,6 +20,7 @@ namespace ClimbingStates
 
         public void OnExit()
         {
+            playerController.ClearSwingHold();
         }
 
         public void OnFixedUpdate()
@@ -30,6 +31,10 @@ namespace ClimbingStates
         public void OnUpdate()
         {
             playerController.SwingMovement();
+            if (Input.GetKeyDown(KeyCode.LeftShift))
+            {
+                climbingStateMachine.Transition(climbingStateMachine.FallingState);
+            }
         }
     }
 }
