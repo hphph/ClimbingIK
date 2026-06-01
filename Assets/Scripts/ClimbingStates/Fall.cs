@@ -21,7 +21,7 @@ namespace ClimbingStates
 
         public void OnExit()
         {
-            Debug.Log("Fall OnExit()");
+            playerController.FallingExit();
         }
 
         public void OnFixedUpdate()

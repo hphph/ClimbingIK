@@ -125,30 +125,30 @@ public class PlayerController : MonoBehaviour
 		movementDirection.Normalize();
 		movementDirection = HoldBalance(movementDirection);
         transform.position += movementDirection * movementSpeed * Time.deltaTime;
-        Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo);
-        transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * Time.deltaTime * 10f;
+        if (Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo))
+        {
+            transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * Time.deltaTime * 10f;
+        }
 		Vector3 handVec = rightArm.transform.position - leftArm.transform.position;
 
 		// Project onto XZ plane
 		Vector3 handVecXZ = new Vector3(handVec.x, 0f, handVec.z);
 
-		if (handVecXZ.sqrMagnitude > 0.0001f)
-		{
-			handVecXZ.Normalize();
+		
+		handVecXZ.Normalize();
 
-			// Perpendicular on XZ plane
-			Vector3 bodyNormal = new Vector3(-handVecXZ.z, 0f, handVecXZ.x);
-			// Or the opposite direction:
-			// Vector3 bodyNormal = new Vector3(handVecXZ.z, 0f, -handVecXZ.x);
+		// Perpendicular on XZ plane
+		Vector3 bodyNormal = new Vector3(-handVecXZ.z, 0f, handVecXZ.x);
+		// Or the opposite direction:
+		// Vector3 bodyNormal = new Vector3(handVecXZ.z, 0f, -handVecXZ.x);
 
-			Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, handVecXZ, Color.blue);
-			Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, bodyNormal, Color.green);
-			Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, bodyNormal, Color.red);
+		Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, handVecXZ, Color.blue);
+		Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, bodyNormal, Color.green);
+		Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, bodyNormal, Color.red);
 
-			Quaternion targetRotation = Quaternion.LookRotation(bodyNormal, transform.up);
-			Debug.Log($"Target rotation: {targetRotation.eulerAngles}");
-			transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 50f);
-		}
+		Quaternion targetRotation = Quaternion.LookRotation(bodyNormal, transform.up);
+		Debug.Log($"Target rotation: {targetRotation.eulerAngles}");
+		transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 50f);
     }
 
     private Vector3 HoldBalance(Vector3 movementDirection)
@@ -333,6 +333,10 @@ public class PlayerController : MonoBehaviour
 		Vector3 nextHoldDirection = nextPosition - swingHold.transform.position;
 		nextHoldDirection.Normalize();
 		transform.position = swingHold.transform.position + nextHoldDirection * distanceFromSwingHold;
+		if (Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo))
+		{
+			transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * Time.deltaTime * 10f;
+		}
 		currentVelocity = Vector3.ProjectOnPlane(currentVelocity, nextHoldDirection);
 
 		Vector3 forward = Vector3.ProjectOnPlane(transform.forward, nextHoldDirection);
@@ -353,6 +357,11 @@ public class PlayerController : MonoBehaviour
 
 		Quaternion targetRotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
 		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 10f);
+	}
+
+	public void FallingExit()
+	{
+		currentVelocity = Vector3.zero;
 	}
 
 	public bool IsGrounded()
