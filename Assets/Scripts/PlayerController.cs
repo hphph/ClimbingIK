@@ -84,12 +84,12 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        climbingStateMachine.CurrentState.OnFixedUpdate();
+        if(climbingStateMachine.CurrentState != null) climbingStateMachine.CurrentState.OnFixedUpdate();
     }
 
     void Update()
     {
-        climbingStateMachine.CurrentState.OnUpdate();
+		if(climbingStateMachine.CurrentState != null) climbingStateMachine.CurrentState.OnUpdate();
     }
 
     public void AssignNearbyHolds()
@@ -142,7 +142,6 @@ public class PlayerController : MonoBehaviour
 		Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, bodyNormal, Color.red);
 
 		Quaternion targetRotation = Quaternion.LookRotation(bodyNormal, transform.up);
-		Debug.Log($"Target rotation: {targetRotation.eulerAngles}");
 		transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 50f);
     }
 
@@ -168,21 +167,35 @@ public class PlayerController : MonoBehaviour
 		return movementDirection * math.max(0, dot);
 	}
 
-    IEnumerator ChangeHold(ClimbingHold oldHold, GameObject target, ClimbingHold newHold)
+    // IEnumerator ChangeHold(ClimbingHold oldHold, GameObject target, ClimbingHold newHold)
+	// {
+	// 	oldHold.CurrentState = ClimbingHold.HoldState.Free;
+	// 	newHold.CurrentState = ClimbingHold.HoldState.InUse;
+	// 	while (Vector3.Distance(target.transform.position, newHold.transform.position) > 0.01f)
+	// 	{
+	// 		target.transform.position = Vector3.MoveTowards(target.transform.position, newHold.transform.position, Time.deltaTime * holdChangeSpeed);
+	// 		yield return null;
+	// 	}
+	// }
+
+	IEnumerator ChangeHold(Limb limb, ClimbingHold newHold)
 	{
-		oldHold.CurrentState = ClimbingHold.HoldState.Free;
+		limb.IsMoving = true;
+		if (limb.CurrentHold != null)  limb.CurrentHold.CurrentState = ClimbingHold.HoldState.Free;
 		newHold.CurrentState = ClimbingHold.HoldState.InUse;
-		while (Vector3.Distance(target.transform.position, newHold.transform.position) > 0.01f)
+		while (Vector3.Distance(limb.IKTarget.transform.position, newHold.transform.position) > 0.01f)
 		{
-			target.transform.position = Vector3.MoveTowards(target.transform.position, newHold.transform.position, Time.deltaTime * holdChangeSpeed);
+			limb.IKTarget.transform.position = Vector3.MoveTowards(limb.IKTarget.transform.position, newHold.transform.position, Time.deltaTime * holdChangeSpeed);
 			yield return null;
 		}
+		limb.CurrentHold = newHold;
+		limb.IsMoving = false;
 	}
 
 	public void StartHoldChange(Limb limb, ClimbingHold newHold)
 	{
 		if (limb.CurrentMoveCoroutine != null) StopCoroutine(limb.CurrentMoveCoroutine);
-		limb.CurrentMoveCoroutine = StartCoroutine(ChangeHold(limb.CurrentHold, limb.IKTarget.gameObject, newHold));
+		limb.CurrentMoveCoroutine = StartCoroutine(ChangeHold(limb, newHold));
 		limb.CurrentHold = newHold;
 	}
 
@@ -251,7 +264,7 @@ public class PlayerController : MonoBehaviour
 
     public void UpdateInUseHolds()
 	{
-		limbSequencer.UpdateLimbs(LimbSequenceStrategy.MultipleAtATime);
+		limbSequencer.UpdateLimbs();
 	}
 
 	public void InitializeSwingHold()
@@ -273,8 +286,8 @@ public class PlayerController : MonoBehaviour
 		}
 		swingHold.CurrentState = ClimbingHold.HoldState.InUse;
 		StartCoroutine((new[] {
-			ChangeHold(swingHold, leftHandIKTarget, swingHold),
-			ChangeHold(swingHold, rightHandIKTarget, swingHold)
+			ChangeHold(leftArm, swingHold),
+			ChangeHold(rightArm, swingHold)
 			}).GetEnumerator());
 
 	}
@@ -372,6 +385,14 @@ public class PlayerController : MonoBehaviour
 			hold.CurrentState = ClimbingHold.HoldState.Free;
 		}
 		nearbyHolds.Clear();
+	}
+
+	public void StopAllLimbMovement()
+	{
+		foreach (Limb limb in limbSequencer.ActiveLimbs)
+		{
+			StopHoldChange(limb);
+		}
 	}
 
 	void OnDrawGizmos()

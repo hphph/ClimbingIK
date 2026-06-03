@@ -20,8 +20,8 @@ namespace ClimbingStates
 
         public void OnExit()
         {
+            playerController.StopAllLimbMovement();
             playerController.ClearHolds();
-
         }
 
         public void OnFixedUpdate()

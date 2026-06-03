@@ -12,6 +12,7 @@ public class Limb
 {
     ClimbingHold currentHold;
     Coroutine currentMoveCoroutine;
+    bool isMoving;
     public readonly LimbId id;
     public readonly Transform limbTransform;
     public readonly Transform IKTarget;
@@ -27,6 +28,12 @@ public class Limb
     {
         get => currentMoveCoroutine;
         set => currentMoveCoroutine = value;
+    }
+
+    public bool IsMoving
+    {
+        get => isMoving;
+        set => isMoving = value;
     }
 
     public Limb(LimbId id, Transform limbTransform, Transform IKTarget, Transform limbIdealPosition)

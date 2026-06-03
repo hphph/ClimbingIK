@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum LimbSequenceStrategy
@@ -13,6 +14,7 @@ public class LimbSequencer
     Limb leftArm, rightArm, leftLeg, rightLeg;
 	Limb[] activeLimbs => new Limb[] { leftArm, rightArm, leftLeg, rightLeg };
     Animator animator;
+    List<Limb> limbQueue;
 
 
     public Limb[] ActiveLimbs => activeLimbs;
@@ -32,6 +34,7 @@ public class LimbSequencer
         this.leftLeg = leftLeg;
         this.rightLeg = rightLeg;
         animator = player.GetComponent<Animator>();
+        limbQueue = new List<Limb>(new Limb[] { leftArm, rightArm, leftLeg, rightLeg });
     }
 
     public void UpdateLimbs(LimbSequenceStrategy strategy = LimbSequenceStrategy.OneAtATime)
@@ -39,6 +42,7 @@ public class LimbSequencer
         switch (strategy)
         {
             case LimbSequenceStrategy.OneAtATime:
+                foreach (Limb limb in activeLimbs) if (limb.IsMoving) return;
                 UpdateLimbsOneAtATime();
                 break;
             case LimbSequenceStrategy.MultipleAtATime:
@@ -64,13 +68,33 @@ public class LimbSequencer
                 }
                 
             }
-
-			
 		}
     }
 
     private void UpdateLimbsOneAtATime()
     {
-        throw new NotImplementedException();
+        bool hasChanged = false;
+        for (int i = 0; i < 4; i++)
+        {
+            Limb limb = limbQueue[i];
+            foreach(ClimbingHold hold in player.NearbyHolds)
+            {
+                if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+
+                float currentDist = limb == null ? float.MaxValue : Vector3.Distance(limb.limbIdealPosition.transform.position, limb.CurrentHold.transform.position);
+                float dist = Vector3.Distance(limb.limbIdealPosition.transform.position, hold.transform.position);
+                if (dist < currentDist)
+                {
+                    player.StartHoldChange(limb, hold);
+                    hasChanged = true;
+                }
+            }
+            if(hasChanged)
+            {
+                limbQueue.RemoveAt(i);
+                limbQueue.Add(limb);
+                return;
+            }
+        }
     }
 }

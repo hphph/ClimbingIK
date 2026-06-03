@@ -51,8 +51,9 @@ public class ClimbingStateMachine
     public void Transition(IClimbingState newState)
     {
         currentState.OnExit();
+        currentState = null;
+        newState.OnEnter();
         currentState = newState;
-        currentState.OnEnter();
     }
 
 }
