@@ -202,6 +202,7 @@ public class PlayerController : MonoBehaviour
 	public void StopHoldChange(Limb limb)
 	{
 		if (limb.CurrentMoveCoroutine != null) StopCoroutine(limb.CurrentMoveCoroutine);
+		limb.IsMoving = false;
 	}
 
 	void InitilizeInUseHolds()

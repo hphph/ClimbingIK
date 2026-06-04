@@ -41,7 +41,7 @@ public class LimbSequencer
     {
         switch (strategy)
         {
-            case LimbSequenceStrategy.OneAtATime:
+            case LimbSequenceStrategy.OneAtATime: // Add countermeasure to crossing hands
                 foreach (Limb limb in activeLimbs) if (limb.IsMoving) return;
                 UpdateLimbsOneAtATime();
                 break;
@@ -59,6 +59,7 @@ public class LimbSequencer
 
             foreach(Limb limb in activeLimbs)
             {
+                if (IsLimbCrossing(limb, hold)) continue;
                 float currentDist = limb == null ? float.MaxValue : Vector3.Distance(limb.limbIdealPosition.transform.position, limb.CurrentHold.transform.position);
                 float dist = Vector3.Distance(limb.limbIdealPosition.transform.position, hold.transform.position);
                 if (dist < currentDist)
@@ -80,6 +81,7 @@ public class LimbSequencer
             foreach(ClimbingHold hold in player.NearbyHolds)
             {
                 if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+                if (IsLimbCrossing(limb, hold)) continue;
 
                 float currentDist = limb == null ? float.MaxValue : Vector3.Distance(limb.limbIdealPosition.transform.position, limb.CurrentHold.transform.position);
                 float dist = Vector3.Distance(limb.limbIdealPosition.transform.position, hold.transform.position);
@@ -96,5 +98,35 @@ public class LimbSequencer
                 return;
             }
         }
+    }
+
+    bool IsLimbCrossing(Limb limb, ClimbingHold newHold)
+    {
+        Limb otherLimb = null;
+        Vector3 standardDir = Vector3.zero;
+        switch (limb.id)
+        {
+            case LimbId.LeftHand:
+                otherLimb = rightArm;
+                standardDir = player.transform.right;
+                break;
+            case LimbId.RightHand:
+                otherLimb = leftArm;
+                standardDir = -player.transform.right;
+                break;
+            case LimbId.LeftFoot:
+                otherLimb = rightLeg;
+                standardDir = player.transform.right;
+                break;
+            case LimbId.RightFoot:
+                otherLimb = leftLeg;
+                standardDir = -player.transform.right;
+                break;
+        }
+
+        Vector3 otherLimbToNewHold = otherLimb.CurrentHold.transform.position - newHold.transform.position;
+        otherLimbToNewHold.Normalize();
+        float dotProduct = Vector3.Dot(otherLimbToNewHold, standardDir);
+        return dotProduct < 0.05f;
     }
 }
