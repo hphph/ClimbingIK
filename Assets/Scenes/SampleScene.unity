@@ -6035,12 +6035,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87ba4cd72308d624895dd450390017c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementSpeed: 1
+  movementSpeed: 0.8
   fallingSpeed: 5
   freeMovementSpeed: 5
-  distanceFromWall: 0.3
+  distanceFromWall: 0.35
   holdReachDistance: 1
-  holdChangeSpeed: 2
+  holdChangeSpeed: 3
   distanceFromSwingHold: 1
   swingSpeed: 2
   gravityFactor: 6

@@ -126,16 +126,11 @@ public class PlayerController : MonoBehaviour
         }
 		Vector3 handVec = rightArm.CurrentHold.transform.position - leftArm.CurrentHold.transform.position;
 
-		// Project onto XZ plane
 		Vector3 handVecXZ = new Vector3(handVec.x, 0f, handVec.z);
-
 		
 		handVecXZ.Normalize();
 
-		// Perpendicular on XZ plane
 		Vector3 bodyNormal = new Vector3(-handVecXZ.z, 0f, handVecXZ.x);
-		// Or the opposite direction:
-		// Vector3 bodyNormal = new Vector3(handVecXZ.z, 0f, -handVecXZ.x);
 
 		Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, handVecXZ, Color.blue);
 		Debug.DrawRay(animator.GetBoneTransform(HumanBodyBones.LeftHand).position, bodyNormal, Color.green);
@@ -143,6 +138,10 @@ public class PlayerController : MonoBehaviour
 
 		Quaternion targetRotation = Quaternion.LookRotation(bodyNormal, transform.up);
 		transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, Time.deltaTime * 50f);
+		leftHandIKTarget.transform.rotation = transform.rotation;
+		rightHandIKTarget.transform.rotation = transform.rotation;
+		leftFootIKTarget.transform.rotation = transform.rotation;
+		rightFootIKTarget.transform.rotation = transform.rotation;
     }
 
     private Vector3 HoldBalance(Vector3 movementDirection)
@@ -166,17 +165,6 @@ public class PlayerController : MonoBehaviour
 		float dot = Vector3.Dot(movementDirection.normalized, sumHoldDirections);
 		return movementDirection * math.max(0, dot);
 	}
-
-    // IEnumerator ChangeHold(ClimbingHold oldHold, GameObject target, ClimbingHold newHold)
-	// {
-	// 	oldHold.CurrentState = ClimbingHold.HoldState.Free;
-	// 	newHold.CurrentState = ClimbingHold.HoldState.InUse;
-	// 	while (Vector3.Distance(target.transform.position, newHold.transform.position) > 0.01f)
-	// 	{
-	// 		target.transform.position = Vector3.MoveTowards(target.transform.position, newHold.transform.position, Time.deltaTime * holdChangeSpeed);
-	// 		yield return null;
-	// 	}
-	// }
 
 	IEnumerator ChangeHold(Limb limb, ClimbingHold newHold)
 	{
@@ -333,7 +321,7 @@ public class PlayerController : MonoBehaviour
 		currentVelocity += gravitation * Time.deltaTime;
 		transform.position = transform.position + currentVelocity * Time.deltaTime;
 
-		Quaternion targetRotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+		Quaternion targetRotation = Quaternion.LookRotation(transform.forward, Vector3.up);
 		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 10f);
 	}
 
@@ -394,6 +382,11 @@ public class PlayerController : MonoBehaviour
 		{
 			StopHoldChange(limb);
 		}
+	}
+
+	public void BoostSwingExit()
+	{
+		currentVelocity *= 2f;
 	}
 
 	void OnDrawGizmos()

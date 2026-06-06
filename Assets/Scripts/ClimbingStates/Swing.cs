@@ -21,6 +21,7 @@ namespace ClimbingStates
         public void OnExit()
         {
             playerController.ClearSwingHold();
+            playerController.BoostSwingExit();
         }
 
         public void OnFixedUpdate()
