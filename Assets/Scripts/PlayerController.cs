@@ -23,6 +23,10 @@ public class PlayerController : MonoBehaviour
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
 	public Rig ikRig;
+	[Header("Ground check")]
+	public float groundCheckRadius;
+	public float groundCheckDistance;
+	public float nearGroundDistance;
 
 	[HideInInspector] public List<ClimbingHold> NearbyHolds => nearbyHolds;
 
@@ -36,6 +40,7 @@ public class PlayerController : MonoBehaviour
 	ClimbingHold swingHold;
 	Vector3 currentVelocity;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
+	bool nearGround = false;
 
 
 	void Awake()
@@ -78,7 +83,8 @@ public class PlayerController : MonoBehaviour
         );
 
 		centroid -= transform.forward * distanceFromWall;
-        transform.position = centroid;
+		Vector3 bodyOffset = animator.GetBoneTransform(HumanBodyBones.LeftFoot).position - animator.GetBoneTransform(HumanBodyBones.Chest).position;
+        transform.position = centroid + bodyOffset;
 		ikRig.weight = 1;
     }
 
@@ -94,7 +100,7 @@ public class PlayerController : MonoBehaviour
 
     public void AssignNearbyHolds()
     {
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, holdReachDistance, LayerMask.GetMask("ClimbingHold"));
+        Collider[] hitColliders = Physics.OverlapSphere(animator.GetBoneTransform(HumanBodyBones.Chest).position, holdReachDistance, LayerMask.GetMask("ClimbingHold"));
         foreach (ClimbingHold hold in nearbyHolds)
         {
             if (hold.CurrentState != ClimbingHold.HoldState.InUse) hold.CurrentState = ClimbingHold.HoldState.Free;
@@ -310,16 +316,22 @@ public class PlayerController : MonoBehaviour
 		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 20f);
 	}
 
-	public void FallStart()
+	public void OnEnterFall()
 	{
 		ikRig.weight = 0;
+		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Fall.GetHashCode());
+		animator.SetBool("NearGround", false);
 	}
 
 	public void Falling()
 	{
+
 		Vector3 gravitation = Physics.gravity.normalized * gravityFactor;
 		currentVelocity += gravitation * Time.deltaTime;
 		transform.position = transform.position + currentVelocity * Time.deltaTime;
+
+		animator.SetFloat("FallVelocity", currentVelocity.y);
+		animator.SetBool("NearGround", IsNearGround());
 
 		Quaternion targetRotation = Quaternion.LookRotation(transform.forward, Vector3.up);
 		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 10f);
@@ -332,13 +344,38 @@ public class PlayerController : MonoBehaviour
 
 	public bool IsGrounded()
 	{
-		return Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.RightFoot).position, Vector3.down, 0.1f);
+		Physics.SphereCast(
+			transform.position, 
+			groundCheckRadius, 
+			Vector3.down,
+			out RaycastHit hitInfo,
+			groundCheckDistance,
+			LayerMask.GetMask("Ground")
+			);
+		Debug.DrawRay(transform.position, Vector3.down * groundCheckDistance, Color.magenta);
+		return hitInfo.distance < 0.01f;
+	}
+
+	public bool IsNearGround()
+	{
+		Physics.SphereCast(
+			transform.position, 
+			groundCheckRadius, 
+			Vector3.down,
+			out RaycastHit hitInfo,
+			groundCheckDistance,
+			LayerMask.GetMask("Ground")
+			);
+		Debug.DrawRay(transform.position, Vector3.down * groundCheckDistance, Color.magenta);
+		return hitInfo.distance < nearGroundDistance;
 	}
 
 	public void FreeMovement()
 	{
 		Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+		moveVec.Normalize();
 		transform.position += (transform.forward * moveVec.y + transform.right * moveVec.x) * freeMovementSpeed * Time.deltaTime;
+		animator.SetFloat("GroundVelocity", moveVec.magnitude);
 	}
 
 	public bool CanGrabHold()
@@ -389,9 +426,22 @@ public class PlayerController : MonoBehaviour
 		currentVelocity *= 2f;
 	}
 
+	public void OnEnterFree()
+	{
+		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Free.GetHashCode());
+	}
+
+	public void OnEnterClimb()
+	{
+		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Climb.GetHashCode());
+	}
+
 	void OnDrawGizmos()
     {
         Gizmos.color = new Color(0f, 1f, 0f, 0.5f);
         Gizmos.DrawWireSphere(GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest).position, holdReachDistance);
+
+		Gizmos.color = Color.yellow;
+		Gizmos.DrawWireSphere(transform.position, groundCheckRadius);
     }
 }

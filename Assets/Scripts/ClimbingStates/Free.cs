@@ -15,7 +15,7 @@ namespace ClimbingStates
 
         public void OnEnter()
         {
-            Debug.Log("Free OnEnter()");
+            playerController.OnEnterFree();
         }
 
         public void OnExit()

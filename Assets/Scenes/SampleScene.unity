@@ -457,7 +457,7 @@ GameObject:
   m_Layer: 0
   m_Name: LeftLegIdealPosition
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -470,7 +470,7 @@ Transform:
   m_GameObject: {fileID: 128694873}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.3000002, y: -0.5, z: 0}
+  m_LocalPosition: {x: -0.3000002, y: 0.65, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1189,7 +1189,7 @@ GameObject:
   m_Layer: 0
   m_Name: LeftArmIdealPosition
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -1202,7 +1202,7 @@ Transform:
   m_GameObject: {fileID: 538842288}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.39999962, y: 0.8, z: 0}
+  m_LocalPosition: {x: -0.39999962, y: 1.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1770,7 +1770,7 @@ GameObject:
   - component: {fileID: 843696037}
   - component: {fileID: 843696036}
   - component: {fileID: 843696035}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2205,7 +2205,7 @@ GameObject:
   m_Layer: 0
   m_Name: RightArmIdealPosition
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -2218,7 +2218,7 @@ Transform:
   m_GameObject: {fileID: 1043654045}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.39999962, y: 0.8, z: 0}
+  m_LocalPosition: {x: 0.39999962, y: 1.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2802,7 +2802,7 @@ GameObject:
   m_Layer: 0
   m_Name: RightLegIdealPosition
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -2815,7 +2815,7 @@ Transform:
   m_GameObject: {fileID: 1564012669}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.3000002, y: -0.5, z: 0}
+  m_LocalPosition: {x: 0.3000002, y: 0.65, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6011,7 +6011,7 @@ Animator:
   m_GameObject: {fileID: 7228951287927092136}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: f769ac4a60b6adb4a9ee442091692044, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 5bba486b2f515b546b5a43067afcc863, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -6039,7 +6039,7 @@ MonoBehaviour:
   fallingSpeed: 5
   freeMovementSpeed: 5
   distanceFromWall: 0.35
-  holdReachDistance: 1
+  holdReachDistance: 1.2
   holdChangeSpeed: 3
   distanceFromSwingHold: 1
   swingSpeed: 2
@@ -6055,6 +6055,9 @@ MonoBehaviour:
   leftLegIdealPosition: {fileID: 128694873}
   rightLegIdealPosition: {fileID: 1564012669}
   ikRig: {fileID: 1795701113}
+  groundCheckRadius: 0.1
+  groundCheckDistance: 10
+  nearGroundDistance: 1
 --- !u!54 &8005628041840519446
 Rigidbody:
   m_ObjectHideFlags: 0

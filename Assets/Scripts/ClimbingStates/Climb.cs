@@ -15,6 +15,7 @@ namespace ClimbingStates
 
         public void OnEnter()
         {
+            playerController.OnEnterClimb();
             playerController.InitializeIKTargets();
         }
 
