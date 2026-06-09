@@ -23,10 +23,10 @@ public class PlayerController : MonoBehaviour
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
 	public Rig ikRig;
+	public TwoBoneIKConstraint leftLegIKBone, rightLegIKBone;
 	[Header("Ground check")]
 	public float groundCheckRadius;
 	public float groundCheckDistance;
-	public float nearGroundDistance;
 
 	[HideInInspector] public List<ClimbingHold> NearbyHolds => nearbyHolds;
 
@@ -264,7 +264,6 @@ public class PlayerController : MonoBehaviour
 
 	public void InitializeSwingHold()
 	{
-		// ClearHolds();
 		AssignNearbyHolds();
 		currentVelocity = Vector3.zero;
 		swingHold = null;
@@ -285,13 +284,16 @@ public class PlayerController : MonoBehaviour
 			ChangeHold(rightArm, swingHold)
 			}).GetEnumerator());
 
+		leftLegIKBone.weight = 0;
+		rightLegIKBone.weight = 0;
 	}
 
 	public void SwingMovement()
 	{
 		Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
 
-		Vector3 chestToHold = swingHold.transform.position - transform.position; 
+		Vector3 chestPosition = animator.GetBoneTransform(HumanBodyBones.Chest).position;
+		Vector3 chestToHold = swingHold.transform.position - chestPosition;
 		Vector3 movementDirection = transform.right * moveVec.x;
 		Vector3 gravitation = Physics.gravity.normalized * gravityFactor;
 
@@ -301,14 +303,16 @@ public class PlayerController : MonoBehaviour
 		currentVelocity += acceleration * Time.deltaTime;
 		currentVelocity *= Mathf.Max(0f, 1f - swingDamping * Time.deltaTime);
 
-		Vector3 nextPosition = transform.position + currentVelocity * Time.deltaTime;
-		Vector3 nextHoldDirection = nextPosition - swingHold.transform.position;
+		Vector3 nextChestPosition = chestPosition + currentVelocity * Time.deltaTime;
+		Vector3 nextHoldDirection = nextChestPosition - swingHold.transform.position;
 		nextHoldDirection.Normalize();
-		transform.position = swingHold.transform.position + nextHoldDirection * distanceFromSwingHold;
+		Vector3 targetChestPosition = swingHold.transform.position + nextHoldDirection * distanceFromSwingHold;
+		transform.position += targetChestPosition - chestPosition;
 		if (Physics.Raycast(animator.GetBoneTransform(HumanBodyBones.UpperChest).position, transform.forward, out RaycastHit rayInfo))
 		{
 			transform.position += transform.forward * (rayInfo.distance - distanceFromWall) * Time.deltaTime * 10f;
 		}
+		nextHoldDirection = (animator.GetBoneTransform(HumanBodyBones.Chest).position - swingHold.transform.position).normalized;
 		currentVelocity = Vector3.ProjectOnPlane(currentVelocity, nextHoldDirection);
 
 		Vector3 forward = Vector3.ProjectOnPlane(transform.forward, nextHoldDirection);
@@ -320,7 +324,7 @@ public class PlayerController : MonoBehaviour
 	{
 		ikRig.weight = 0;
 		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Fall.GetHashCode());
-		animator.SetBool("NearGround", false);
+		transform.rotation = Quaternion.identity;
 	}
 
 	public void Falling()
@@ -331,7 +335,6 @@ public class PlayerController : MonoBehaviour
 		transform.position = transform.position + currentVelocity * Time.deltaTime;
 
 		animator.SetFloat("FallVelocity", currentVelocity.y);
-		animator.SetBool("NearGround", IsNearGround());
 
 		Quaternion targetRotation = Quaternion.LookRotation(transform.forward, Vector3.up);
 		transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 10f);
@@ -344,30 +347,7 @@ public class PlayerController : MonoBehaviour
 
 	public bool IsGrounded()
 	{
-		Physics.SphereCast(
-			transform.position, 
-			groundCheckRadius, 
-			Vector3.down,
-			out RaycastHit hitInfo,
-			groundCheckDistance,
-			LayerMask.GetMask("Ground")
-			);
-		Debug.DrawRay(transform.position, Vector3.down * groundCheckDistance, Color.magenta);
-		return hitInfo.distance < 0.01f;
-	}
-
-	public bool IsNearGround()
-	{
-		Physics.SphereCast(
-			transform.position, 
-			groundCheckRadius, 
-			Vector3.down,
-			out RaycastHit hitInfo,
-			groundCheckDistance,
-			LayerMask.GetMask("Ground")
-			);
-		Debug.DrawRay(transform.position, Vector3.down * groundCheckDistance, Color.magenta);
-		return hitInfo.distance < nearGroundDistance;
+		return Physics.Raycast(transform.position, Vector3.down, out RaycastHit hitInfo, groundCheckDistance, LayerMask.GetMask("Ground"));
 	}
 
 	public void FreeMovement()
@@ -402,6 +382,8 @@ public class PlayerController : MonoBehaviour
 
 	public void ClearSwingHold()
 	{
+		leftLegIKBone.weight = 1;
+		rightLegIKBone.weight = 1;
 		swingHold.CurrentState = ClimbingHold.HoldState.Free;
 		swingHold = null;
 		leftArm.CurrentHold = null;
@@ -423,7 +405,8 @@ public class PlayerController : MonoBehaviour
 
 	public void BoostSwingExit()
 	{
-		currentVelocity *= 2f;
+		currentVelocity *= 1.5f;
+		currentVelocity = Vector3.ProjectOnPlane(currentVelocity, transform.forward);
 	}
 
 	public void OnEnterFree()

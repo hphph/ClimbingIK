@@ -470,7 +470,7 @@ Transform:
   m_GameObject: {fileID: 128694873}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.3000002, y: 0.65, z: 0}
+  m_LocalPosition: {x: -0.3000002, y: 0.55, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1177,6 +1177,37 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &521932329
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 521932330}
+  m_Layer: 0
+  m_Name: LeftKnee
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &521932330
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 521932329}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000010407101, y: 0.034853555, z: -0.99939245, w: -0.00000017977601}
+  m_LocalPosition: {x: 0.002, y: 0.004, z: 0.051}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 841521882870229028}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &538842288
 GameObject:
   m_ObjectHideFlags: 0
@@ -1419,7 +1450,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 722721407}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3c430f382484144e925c097c2d33cfe, type: 3}
   m_Name: 
@@ -1516,7 +1547,7 @@ MonoBehaviour:
     m_Mid: {fileID: 2635123648416186403}
     m_Tip: {fileID: 6981208755099707525}
     m_Target: {fileID: 49708997}
-    m_Hint: {fileID: 0}
+    m_Hint: {fileID: 1179583929}
     m_TargetPositionWeight: 1
     m_TargetRotationWeight: 1
     m_HintWeight: 1
@@ -2224,6 +2255,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8005628041840519442}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1179583928
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1179583929}
+  m_Layer: 0
+  m_Name: RightKnee
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1179583929
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1179583928}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.000000004355696, y: 0.034864895, z: -0.99939203, w: -0.00000018068353}
+  m_LocalPosition: {x: -0.007, y: 0.005, z: 0.049}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2635123648416186403}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1226670018
 GameObject:
   m_ObjectHideFlags: 0
@@ -2691,7 +2753,7 @@ MonoBehaviour:
     m_Mid: {fileID: 841521882870229028}
     m_Tip: {fileID: 5191415110541529288}
     m_Target: {fileID: 1751938143}
-    m_Hint: {fileID: 0}
+    m_Hint: {fileID: 521932330}
     m_TargetPositionWeight: 1
     m_TargetRotationWeight: 1
     m_HintWeight: 1
@@ -2815,7 +2877,7 @@ Transform:
   m_GameObject: {fileID: 1564012669}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.3000002, y: 0.65, z: 0}
+  m_LocalPosition: {x: 0.3000002, y: 0.55, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3955,6 +4017,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5191415110541529288}
+  - {fileID: 521932330}
   m_Father: {fileID: 5410905478147748090}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1028031681523625984
@@ -4340,6 +4403,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6981208755099707525}
+  - {fileID: 1179583929}
   m_Father: {fileID: 1858991979902451385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2757937697779937316
@@ -6038,13 +6102,13 @@ MonoBehaviour:
   movementSpeed: 0.8
   fallingSpeed: 5
   freeMovementSpeed: 5
-  distanceFromWall: 0.35
+  distanceFromWall: 0.42
   holdReachDistance: 1.2
   holdChangeSpeed: 3
-  distanceFromSwingHold: 1
+  distanceFromSwingHold: 0.75
   swingSpeed: 2
   gravityFactor: 6
-  swingDamping: 0.7
+  swingDamping: 0.35
   initialClimbingState: 2
   leftHandIKTarget: {fileID: 1043581759}
   rightHandIKTarget: {fileID: 775813228}
@@ -6055,9 +6119,10 @@ MonoBehaviour:
   leftLegIdealPosition: {fileID: 128694873}
   rightLegIdealPosition: {fileID: 1564012669}
   ikRig: {fileID: 1795701113}
+  leftLegIKBone: {fileID: 1338197475}
+  rightLegIKBone: {fileID: 739205085}
   groundCheckRadius: 0.1
-  groundCheckDistance: 10
-  nearGroundDistance: 1
+  groundCheckDistance: 0.07
 --- !u!54 &8005628041840519446
 Rigidbody:
   m_ObjectHideFlags: 0
