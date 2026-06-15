@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class ClimbingPathRenderer : MonoBehaviour
+{
+    public HoldPositions holds;
+    public float radius;
+    public Transform startPoint, endPoint;
+
+    
+    SpatialGrid grid, pathGrid;
+    HashSet<Vector3> path = new HashSet<Vector3>();
+    Grid avgCellsGrid, shortestPath;
+    GridAStar aStar;
+
+    Vector3Int lastStartPoint, lastEndPoint;
+    
+    void Start()
+    {
+        var holdsWorldSpace = holds.positions.Select(p => transform.TransformPoint(p));
+        grid = new SpatialGrid(holdsWorldSpace, radius);
+
+        foreach (Vector3 hold in holdsWorldSpace)
+        {
+            List<Vector3> nearbyHolds = grid.QuerySphere(hold, 2*radius);
+
+            if (nearbyHolds.Count < 4) continue;
+            foreach (var combination in Combinations(nearbyHolds, 4))
+            {
+                if(!IsValidCombination(combination)) continue;
+                path.Add((combination[0] + combination[1] + combination[2] + combination[3])/4);
+            }
+        }
+        Debug.Log($"Found {path.Count} valid combinations");
+
+        pathGrid = new SpatialGrid(path, 0.5f * radius);
+        avgCellsGrid = pathGrid.AvgCellPointsGrid();
+        lastStartPoint = avgCellsGrid.WorldToCell(startPoint.position);
+        lastEndPoint = avgCellsGrid.WorldToCell(endPoint.position);
+
+        aStar = new GridAStar(avgCellsGrid);
+        shortestPath = aStar.FindPath(startPoint.position, endPoint.position);
+    }
+
+    void Update()
+    {
+        Vector3Int currentStartPoint = avgCellsGrid.WorldToCell(startPoint.position);
+        Vector3Int currentEndPoint = avgCellsGrid.WorldToCell(endPoint.position);
+        if(currentStartPoint != lastStartPoint ||
+            currentEndPoint != lastEndPoint)
+        {
+            shortestPath = aStar.FindPath(startPoint.position, endPoint.position);
+        }
+    }
+
+    private bool IsValidCombination(IReadOnlyList<Vector3> combination)
+    {
+        Vector3 center = (combination[0] + combination[1] + combination[2] + combination[3])/4;
+        foreach (Vector3 hold in combination)
+        {
+            if ((hold - center).magnitude > radius)
+                return false;
+        }
+        return true;
+    }
+
+    public static IEnumerable<IReadOnlyList<T>> Combinations<T>(IEnumerable<T> items, int count)
+    {
+        if (count == 0)
+        {
+            yield return new List<T>();
+            yield break;
+        }
+
+        for(int i = 0; i < items.Count(); i++)
+        {
+            var remainingItems = new List<T>(items);
+            remainingItems.RemoveRange(0, i+1);
+
+            foreach (var combination in Combinations(remainingItems, count - 1))
+            {
+                var result = new List<T> { items.ElementAt(i) };
+                result.AddRange(combination);
+                yield return result;
+            }
+        }
+    }
+    
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        if(grid == null) return;
+        foreach (Vector3 p in avgCellsGrid.GetPositions())
+        {
+            Gizmos.DrawSphere(p, 0.1f);
+        }
+
+        Gizmos.color = Color.green;
+        if(shortestPath == null) return;
+        foreach (Vector3 p in shortestPath.GetPositions())
+        {
+            Gizmos.DrawSphere(p, 0.1f);
+        }
+    }
+
+}
