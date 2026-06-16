@@ -347,7 +347,14 @@ public class PlayerController : MonoBehaviour
 
 	public bool IsGrounded()
 	{
-		return Physics.Raycast(transform.position, Vector3.down, out RaycastHit hitInfo, groundCheckDistance, LayerMask.GetMask("Ground"));
+		int groundLayerMask = LayerMask.GetMask("Ground");
+		float radius = Mathf.Max(0.01f, groundCheckRadius);
+		float distance = Mathf.Max(0f, groundCheckDistance);
+		Vector3 sphereOrigin = transform.position + Vector3.up * radius;
+
+		return Physics.SphereCast(sphereOrigin, radius, Vector3.down, out _, distance + radius, groundLayerMask, QueryTriggerInteraction.Ignore)
+			|| Physics.CheckSphere(transform.position, radius, groundLayerMask, QueryTriggerInteraction.Ignore)
+			|| Physics.CheckSphere(transform.position + Vector3.down * distance, radius, groundLayerMask, QueryTriggerInteraction.Ignore);
 	}
 
 	public void FreeMovement()
@@ -363,6 +370,16 @@ public class PlayerController : MonoBehaviour
 		if (nearbyHolds.Count >= 4) return true;
 		Debug.Log($"Not enough holds in reach to grab onto {nearbyHolds.Count} holds in reach");
 		return false;
+	}
+
+	public void SnapToGround()
+	{
+		int groundLayerMask = LayerMask.GetMask("Ground");
+
+		if (Physics.Raycast(transform.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit hit, 1f, groundLayerMask, QueryTriggerInteraction.Ignore))
+		{
+			transform.position = hit.point;
+		}
 	}
 
 	public void ClearHolds()
@@ -412,6 +429,7 @@ public class PlayerController : MonoBehaviour
 	public void OnEnterFree()
 	{
 		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Free.GetHashCode());
+		SnapToGround();
 	}
 
 	public void OnEnterClimb()
@@ -425,6 +443,13 @@ public class PlayerController : MonoBehaviour
         Gizmos.DrawWireSphere(GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Chest).position, holdReachDistance);
 
 		Gizmos.color = Color.yellow;
-		Gizmos.DrawWireSphere(transform.position, groundCheckRadius);
+		float radius = Mathf.Max(0.01f, groundCheckRadius);
+		float distance = Mathf.Max(0f, groundCheckDistance);
+		Vector3 sphereOrigin = transform.position + Vector3.up * radius;
+		Vector3 sphereEnd = transform.position + Vector3.down * distance;
+
+		Gizmos.DrawLine(sphereOrigin, sphereEnd);
+		Gizmos.DrawWireSphere(sphereOrigin, radius);
+		Gizmos.DrawWireSphere(sphereEnd, radius);
     }
 }
