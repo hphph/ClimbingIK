@@ -361,8 +361,9 @@ public class PlayerController : MonoBehaviour
 	{
 		Vector2 moveVec = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
 		moveVec.Normalize();
-		transform.position += (transform.forward * moveVec.y + transform.right * moveVec.x) * freeMovementSpeed * Time.deltaTime;
+		transform.position += (transform.forward * moveVec.y + transform.right * moveVec.x * 0.8f) * freeMovementSpeed * Time.deltaTime;
 		animator.SetFloat("GroundVelocity", moveVec.magnitude);
+		animator.SetFloat("SideVelocity", moveVec.x);
 	}
 
 	public bool CanGrabHold()

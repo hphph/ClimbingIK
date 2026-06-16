@@ -6182,7 +6182,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   movementSpeed: 0.8
   fallingSpeed: 5
-  freeMovementSpeed: 5
+  freeMovementSpeed: 3
   distanceFromWall: 0.42
   holdReachDistance: 1.2
   holdChangeSpeed: 3
