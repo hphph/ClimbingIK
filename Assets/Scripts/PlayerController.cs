@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using ClimbingStates;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
@@ -40,7 +41,7 @@ public class PlayerController : MonoBehaviour
 	ClimbingHold swingHold;
 	Vector3 currentVelocity;
 	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
-	bool nearGround = false;
+	List<ClimbingEdge> nearbyEdges = new List<ClimbingEdge>();
 
 
 	void Awake()
