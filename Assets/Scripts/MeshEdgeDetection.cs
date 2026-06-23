@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Unity.Burst.Intrinsics;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -13,8 +15,11 @@ public class MeshEdgeDetection : MonoBehaviour
     public bool useRadiusInThreshold;
     public bool useAdditionalHelpingPoints;
     [Space]
+    public float maxEdgeLength;
+    [Space]
     public Texture2D normalMask;
     public GameObject holdPrefab;
+    public GameObject edgeHoldPrefab;
     [Space]
     public HoldPositions holdsToLoad;
     public bool saveGeneratedHoldsToAsset;
@@ -87,9 +92,27 @@ public class MeshEdgeDetection : MonoBehaviour
             if (normalDot < Mathf.Cos(angleThreshold * Mathf.Deg2Rad))
             {
                 Debug.DrawLine(transform.TransformPoint(v0), transform.TransformPoint(v1), Color.blue, 100f);
+                SpawnDividedEdges(transform.TransformPoint(v0), transform.TransformPoint(v1));
             }
-
             // Debug.DrawLine(transform.TransformPoint((t1v0 + t1v1 + t1v2) / 3), transform.TransformPoint((t1v0 + t1v1 + t1v2) / 3) + faceNormal1 * 0.1f, Color.red, 100f);
+        }
+    }
+
+    private void SpawnDividedEdges(Vector3 v0, Vector3 v1)
+    {
+        Vector3 edgeVec = v1 - v0;
+        Quaternion rot = Quaternion.LookRotation(edgeVec) * Quaternion.Euler(90f, 0f, 0f);
+        int divisions = Mathf.CeilToInt(edgeVec.magnitude / maxEdgeLength);
+        Vector3 currentV0 = v0;
+        for(int i = 0; i < divisions; i++)
+        {
+            Vector3 currentV1 = Vector3.Lerp(v0, v1, (float) (i + 1) / divisions);
+            GameObject edgeHold = Instantiate(edgeHoldPrefab, transform);
+            edgeVec = currentV0 - currentV1;
+            edgeHold.transform.position = (currentV0 + currentV1) * 0.5f;
+            edgeHold.transform.localRotation = rot;
+            edgeHold.transform.localScale = new Vector3(edgeHold.transform.localScale.x, edgeVec.magnitude * 0.5f, edgeHold.transform.localScale.z);
+            currentV0 = currentV1;
         }
     }
 
@@ -332,9 +355,9 @@ public class MeshEdgeDetection : MonoBehaviour
         HoldPositions holdPositions = ScriptableObject.CreateInstance<HoldPositions>();
         holdPositions.positions = generatedHoldPositions.ToArray();
         #if UNITY_EDITOR
-        string fileID = GUID.Generate().ToString();
-        UnityEditor.AssetDatabase.CreateAsset(holdPositions, $"Assets/ScriptableObjects/HoldPositions_{fileID}.asset");
-        UnityEditor.AssetDatabase.SaveAssets();
+            string fileID = GUID.Generate().ToString();
+            UnityEditor.AssetDatabase.CreateAsset(holdPositions, $"Assets/ScriptableObjects/HoldPositions_{fileID}.asset");
+            UnityEditor.AssetDatabase.SaveAssets();
         #endif
     }
 
