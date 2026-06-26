@@ -10,7 +10,7 @@ public enum LimbId
 
 public class Limb
 {
-    ClimbingHold currentHold;
+    AbstractHold currentHold;
     Coroutine currentMoveCoroutine;
     bool isMoving;
     public readonly LimbId id;
@@ -18,7 +18,7 @@ public class Limb
     public readonly Transform IKTarget;
     public readonly Transform limbIdealPosition;
 
-    public ClimbingHold CurrentHold 
+    public AbstractHold CurrentHold 
     {
         get => currentHold;
         set => currentHold = value;

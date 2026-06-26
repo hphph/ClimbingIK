@@ -344,7 +344,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 49708993}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -434,7 +434,7 @@ Transform:
   m_GameObject: {fileID: 90433935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12.336, y: 1.33, z: 6.89}
+  m_LocalPosition: {x: 12.336, y: 2.19, z: 1.58}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -565,7 +565,7 @@ Transform:
   m_GameObject: {fileID: 190379034}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 12.336, y: 2.49, z: 3.79}
+  m_LocalPosition: {x: 12.336, y: 3.35, z: -1.5199999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1635,6 +1635,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Low Poly
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 0a48ca2519452c843a156e6aece42290, type: 3}
+      propertyPath: m_Layer
+      value: 10
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1696,7 +1700,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 775813228}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -2182,7 +2186,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1043581759}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -3106,7 +3110,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1751938139}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -3382,7 +3386,7 @@ GameObject:
   - component: {fileID: 1930762915}
   - component: {fileID: 1930762918}
   - component: {fileID: 1930762914}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: white stone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6058,6 +6062,7 @@ GameObject:
   - component: {fileID: 8005628041840519442}
   - component: {fileID: 8005628041840519444}
   - component: {fileID: 8005628041840519446}
+  - component: {fileID: 8005628041840519447}
   - component: {fileID: 8005628041840519443}
   - component: {fileID: 8005628041840519445}
   m_Layer: 0
@@ -6374,6 +6379,92 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &8005628041840519447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7228951287927092136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d8418b0b9634b1892b0268dd9c2743, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.BoneRenderer
+  boneShape: 1
+  drawBones: 1
+  drawTripods: 0
+  boneSize: 1
+  tripodSize: 1
+  boneColor: {r: 0, g: 0, b: 1, a: 0.5}
+  m_Transforms:
+  - {fileID: 2542816925377956230}
+  - {fileID: 5410905478147748090}
+  - {fileID: 841521882870229028}
+  - {fileID: 5191415110541529288}
+  - {fileID: 3539706213773033047}
+  - {fileID: 5803622098982009729}
+  - {fileID: 521932330}
+  - {fileID: 1858991979902451385}
+  - {fileID: 2635123648416186403}
+  - {fileID: 6981208755099707525}
+  - {fileID: 4677745277438859345}
+  - {fileID: 519995479986108659}
+  - {fileID: 1179583929}
+  - {fileID: 2819569280764049941}
+  - {fileID: 8663979148589854461}
+  - {fileID: 7892531222748749462}
+  - {fileID: 5261686933004455437}
+  - {fileID: 4093391412850548161}
+  - {fileID: 1028031681523625984}
+  - {fileID: 3652254247024630586}
+  - {fileID: 8855420538004063509}
+  - {fileID: 213509619960930993}
+  - {fileID: 1048232001462358210}
+  - {fileID: 7262631140815612519}
+  - {fileID: 1874349465767065873}
+  - {fileID: 3910742829767742675}
+  - {fileID: 4953395070084557028}
+  - {fileID: 472569792485487047}
+  - {fileID: 2986167036270250876}
+  - {fileID: 3805437493955670350}
+  - {fileID: 8690699548541854645}
+  - {fileID: 7961145656816522419}
+  - {fileID: 3705433700356415142}
+  - {fileID: 9017487497053786314}
+  - {fileID: 6481440910069717058}
+  - {fileID: 1878362753425019131}
+  - {fileID: 3358908311356244655}
+  - {fileID: 5208185153661005603}
+  - {fileID: 7404510330329011023}
+  - {fileID: 4614654016317603554}
+  - {fileID: 3674788326318723819}
+  - {fileID: 4140258033257839505}
+  - {fileID: 1165422507018256255}
+  - {fileID: 770012089638008676}
+  - {fileID: 4311835982069748220}
+  - {fileID: 5404411765160311633}
+  - {fileID: 8153382291487977777}
+  - {fileID: 1852761320473217119}
+  - {fileID: 6592331524239701746}
+  - {fileID: 3327722633911862715}
+  - {fileID: 477035428898565924}
+  - {fileID: 6517877948813745426}
+  - {fileID: 3500180457787544053}
+  - {fileID: 4969412943039051747}
+  - {fileID: 7204283880120856272}
+  - {fileID: 8651698755658614417}
+  - {fileID: 2458521637862699429}
+  - {fileID: 5368681923791233169}
+  - {fileID: 4372835656573337897}
+  - {fileID: 1594128624440388085}
+  - {fileID: 4562184020394618493}
+  - {fileID: 7474302633477932460}
+  - {fileID: 5248157840539805771}
+  - {fileID: 2137270286971312647}
+  - {fileID: 1979679459400709732}
+  - {fileID: 8312864725952085987}
+  - {fileID: 7769280924228873649}
 --- !u!4 &8153382291487977777
 Transform:
   m_ObjectHideFlags: 0

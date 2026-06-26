@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ClimbingEdge : MonoBehaviour
+public class ClimbingEdge : AbstractHold
 {
     
 }

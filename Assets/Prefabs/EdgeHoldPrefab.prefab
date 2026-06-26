@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 4585128836717505607}
   - component: {fileID: 8259931527233638312}
   - component: {fileID: 4030629055956351275}
-  m_Layer: 0
+  - component: {fileID: 4128402445343280923}
+  m_Layer: 8
   m_Name: EdgeHoldPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -49,7 +50,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6901354227900100777}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -114,3 +115,17 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+--- !u!114 &4128402445343280923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6901354227900100777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 166f0b1c006543a4ea22fedf0ed0a7a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClimbingEdge
+  inUseMaterial: {fileID: 2100000, guid: ae85cf9ddd4ba0c42a314650d32619cb, type: 2}
+  inViewMaterial: {fileID: 2100000, guid: 7eae0543a1caf634fb1d2272c9180eea, type: 2}

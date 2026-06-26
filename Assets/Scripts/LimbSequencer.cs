@@ -18,7 +18,7 @@ public class LimbSequencer
 
 
     public Limb[] ActiveLimbs => activeLimbs;
-    public ClimbingHold[] ActiveHolds => new ClimbingHold[] { 
+    public AbstractHold[] ActiveHolds => new AbstractHold[] { 
         leftArm.CurrentHold, 
         rightArm.CurrentHold, 
         leftLeg.CurrentHold, 
@@ -55,7 +55,7 @@ public class LimbSequencer
     {
         foreach(ClimbingHold hold in player.NearbyHolds)
 		{
-			if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+			if (hold.CurrentState == HoldState.InUse) continue;
 
             foreach(Limb limb in activeLimbs)
             {
@@ -78,9 +78,9 @@ public class LimbSequencer
         for (int i = 0; i < 4; i++)
         {
             Limb limb = limbQueue[i];
-            foreach(ClimbingHold hold in player.NearbyHolds)
+            foreach(AbstractHold hold in player.NearbyHolds)
             {
-                if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+                if (hold.CurrentState == HoldState.InUse) continue;
                 if (IsLimbCrossing(limb, hold)) continue;
 
                 float currentDist = limb == null ? float.MaxValue : Vector3.Distance(limb.limbIdealPosition.transform.position, limb.CurrentHold.transform.position);
@@ -100,7 +100,7 @@ public class LimbSequencer
         }
     }
 
-    bool IsLimbCrossing(Limb limb, ClimbingHold newHold)
+    bool IsLimbCrossing(Limb limb, AbstractHold newHold)
     {
         Limb otherLimb = null;
         Vector3 standardDir = Vector3.zero;

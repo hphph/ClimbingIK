@@ -29,7 +29,7 @@ public class PlayerController : MonoBehaviour
 	public float groundCheckRadius;
 	public float groundCheckDistance;
 
-	[HideInInspector] public List<ClimbingHold> NearbyHolds => nearbyHolds;
+	[HideInInspector] public List<AbstractHold> NearbyHolds => nearbyHolds;
 
 	InputAction moveAction;
 	Rigidbody rb;
@@ -38,10 +38,9 @@ public class PlayerController : MonoBehaviour
     Limb leftArm, rightArm, leftLeg, rightLeg;
 	LimbSequencer limbSequencer;
 
-	ClimbingHold swingHold;
+	AbstractHold swingHold;
 	Vector3 currentVelocity;
-	List<ClimbingHold> nearbyHolds = new List<ClimbingHold>();
-	List<ClimbingEdge> nearbyEdges = new List<ClimbingEdge>();
+	List<AbstractHold> nearbyHolds = new List<AbstractHold>();
 
 
 	void Awake()
@@ -72,10 +71,10 @@ public class PlayerController : MonoBehaviour
         leftFootIKTarget.transform.position = leftLeg.CurrentHold.transform.position;
         rightFootIKTarget.transform.position = rightLeg.CurrentHold.transform.position;
 
-        leftArm.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
-        rightArm.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
-        leftLeg.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
-        rightLeg.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
+        leftArm.CurrentHold.CurrentState = HoldState.InUse;
+        rightArm.CurrentHold.CurrentState = HoldState.InUse;
+        leftLeg.CurrentHold.CurrentState = HoldState.InUse;
+        rightLeg.CurrentHold.CurrentState = HoldState.InUse;
 
 		Vector3 centroid = new Vector3(
             (leftArm.CurrentHold.transform.position.x + rightArm.CurrentHold.transform.position.x + leftLeg.CurrentHold.transform.position.x + rightLeg.CurrentHold.transform.position.x) / 4f,
@@ -102,17 +101,17 @@ public class PlayerController : MonoBehaviour
     public void AssignNearbyHolds()
     {
         Collider[] hitColliders = Physics.OverlapSphere(animator.GetBoneTransform(HumanBodyBones.Chest).position, holdReachDistance, LayerMask.GetMask("ClimbingHold"));
-        foreach (ClimbingHold hold in nearbyHolds)
+        foreach (AbstractHold hold in nearbyHolds)
         {
-            if (hold.CurrentState != ClimbingHold.HoldState.InUse) hold.CurrentState = ClimbingHold.HoldState.Free;
+            if (hold.CurrentState != HoldState.InUse) hold.CurrentState = HoldState.Free;
         }
         nearbyHolds.Clear();
         foreach (Collider collider in hitColliders)
         {
-            ClimbingHold climbingHold = collider.GetComponent<ClimbingHold>();
-            if (climbingHold.CurrentState != ClimbingHold.HoldState.InUse) 
+            AbstractHold climbingHold = collider.GetComponent<AbstractHold>();
+            if (climbingHold.CurrentState != HoldState.InUse) 
 			{
-				climbingHold.CurrentState = ClimbingHold.HoldState.InView;
+				climbingHold.CurrentState = HoldState.InView;
             	nearbyHolds.Add(climbingHold);
 			}
         }
@@ -173,11 +172,11 @@ public class PlayerController : MonoBehaviour
 		return movementDirection * math.max(0, dot);
 	}
 
-	IEnumerator ChangeHold(Limb limb, ClimbingHold newHold)
+	IEnumerator ChangeHold(Limb limb, AbstractHold newHold)
 	{
 		limb.IsMoving = true;
-		if (limb.CurrentHold != null)  limb.CurrentHold.CurrentState = ClimbingHold.HoldState.Free;
-		newHold.CurrentState = ClimbingHold.HoldState.InUse;
+		if (limb.CurrentHold != null)  limb.CurrentHold.CurrentState = HoldState.Free;
+		newHold.CurrentState = HoldState.InUse;
 		while (Vector3.Distance(limb.IKTarget.transform.position, newHold.transform.position) > 0.01f)
 		{
 			limb.IKTarget.transform.position = Vector3.MoveTowards(limb.IKTarget.transform.position, newHold.transform.position, Time.deltaTime * holdChangeSpeed);
@@ -187,7 +186,7 @@ public class PlayerController : MonoBehaviour
 		limb.IsMoving = false;
 	}
 
-	public void StartHoldChange(Limb limb, ClimbingHold newHold)
+	public void StartHoldChange(Limb limb, AbstractHold newHold)
 	{
 		if (limb.CurrentMoveCoroutine != null) StopCoroutine(limb.CurrentMoveCoroutine);
 		limb.CurrentMoveCoroutine = StartCoroutine(ChangeHold(limb, newHold));
@@ -203,10 +202,10 @@ public class PlayerController : MonoBehaviour
 	void InitilizeInUseHolds()
 	{
 		float dist = float.MaxValue;
-		ClimbingHold closestHold = null;
-		foreach (ClimbingHold hold in nearbyHolds)
+		AbstractHold closestHold = null;
+		foreach (AbstractHold hold in nearbyHolds)
 		{
-			if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+			if (hold.CurrentState == HoldState.InUse) continue;
 			float currentDist = Vector3.Distance(leftArmIdealPosition.transform.position, hold.transform.position);
 			if (currentDist < dist)
 			{
@@ -215,11 +214,11 @@ public class PlayerController : MonoBehaviour
 			}
 		}
 		leftArm.CurrentHold = closestHold;
-		leftArm.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
+		leftArm.CurrentHold.CurrentState = HoldState.InUse;
 		dist = float.MaxValue;
-		foreach (ClimbingHold hold in nearbyHolds)
+		foreach (AbstractHold hold in nearbyHolds)
 		{
-			if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+			if (hold.CurrentState == HoldState.InUse) continue;
 			float currentDist = Vector3.Distance(rightArmIdealPosition.transform.position, hold.transform.position);
 			if (currentDist < dist)
 			{
@@ -228,11 +227,11 @@ public class PlayerController : MonoBehaviour
 			}
 		}
 		rightArm.CurrentHold = closestHold;
-		rightArm.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
+		rightArm.CurrentHold.CurrentState = HoldState.InUse;
 		dist = float.MaxValue;
-		foreach (ClimbingHold hold in nearbyHolds)
+		foreach (AbstractHold hold in nearbyHolds)
 		{
-			if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+			if (hold.CurrentState == HoldState.InUse) continue;
 			float currentDist = Vector3.Distance(leftLegIdealPosition.transform.position, hold.transform.position);
 			if (currentDist < dist)
 			{
@@ -241,11 +240,11 @@ public class PlayerController : MonoBehaviour
 			}
 		}
 		leftLeg.CurrentHold = closestHold;
-		leftLeg.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
+		leftLeg.CurrentHold.CurrentState = HoldState.InUse;
 		dist = float.MaxValue;
-		foreach (ClimbingHold hold in nearbyHolds)
+		foreach (AbstractHold hold in nearbyHolds)
 		{
-			if (hold.CurrentState == ClimbingHold.HoldState.InUse) continue;
+			if (hold.CurrentState == HoldState.InUse) continue;
 			float currentDist = Vector3.Distance(rightLegIdealPosition.transform.position, hold.transform.position);
 			if (currentDist < dist)
 			{
@@ -254,7 +253,7 @@ public class PlayerController : MonoBehaviour
 			}
 		}
 		rightLeg.CurrentHold = closestHold;
-		rightLeg.CurrentHold.CurrentState = ClimbingHold.HoldState.InUse;
+		rightLeg.CurrentHold.CurrentState = HoldState.InUse;
 	}
 
 
@@ -270,7 +269,7 @@ public class PlayerController : MonoBehaviour
 		swingHold = null;
 		Vector3 swingIdealPos = (leftArmIdealPosition.transform.position + rightArmIdealPosition.transform.position)/2f;
 		float dist = float.MaxValue;
-		foreach (ClimbingHold hold in nearbyHolds)
+		foreach (AbstractHold hold in nearbyHolds)
 		{
 			float currentDist = Vector3.Distance(hold.transform.position, swingIdealPos);
 			if(currentDist < dist)
@@ -279,7 +278,7 @@ public class PlayerController : MonoBehaviour
 				swingHold = hold;
 			}
 		}
-		swingHold.CurrentState = ClimbingHold.HoldState.InUse;
+		swingHold.CurrentState = HoldState.InUse;
 		StartCoroutine((new[] {
 			ChangeHold(leftArm, swingHold),
 			ChangeHold(rightArm, swingHold)
@@ -388,13 +387,13 @@ public class PlayerController : MonoBehaviour
 	{
 		foreach (Limb limb in limbSequencer.ActiveLimbs)
 		{
-			limb.CurrentHold.CurrentState = ClimbingHold.HoldState.Free;
+			limb.CurrentHold.CurrentState = HoldState.Free;
 			limb.CurrentHold = null;
 		}
 
-		foreach (ClimbingHold hold in nearbyHolds)
+		foreach (AbstractHold hold in nearbyHolds)
 		{
-			hold.CurrentState = ClimbingHold.HoldState.Free;
+			hold.CurrentState = HoldState.Free;
 		}
 		nearbyHolds.Clear();
 	}
@@ -403,13 +402,13 @@ public class PlayerController : MonoBehaviour
 	{
 		leftLegIKBone.weight = 1;
 		rightLegIKBone.weight = 1;
-		swingHold.CurrentState = ClimbingHold.HoldState.Free;
+		swingHold.CurrentState = HoldState.Free;
 		swingHold = null;
 		leftArm.CurrentHold = null;
 		rightArm.CurrentHold = null;
-		foreach (ClimbingHold hold in nearbyHolds)
+		foreach (AbstractHold hold in nearbyHolds)
 		{
-			hold.CurrentState = ClimbingHold.HoldState.Free;
+			hold.CurrentState = HoldState.Free;
 		}
 		nearbyHolds.Clear();
 	}
