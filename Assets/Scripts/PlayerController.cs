@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
 	public float distanceFromWall;
 	public float holdReachDistance;
 	public float holdChangeSpeed;
+	public float finishAngle;
 	[Header("Swing")]
 	[Range(0.1f, 5f)] public float distanceFromSwingHold;
 	[Range(0.1f, 30f)] public float swingSpeed;
@@ -425,6 +426,22 @@ public class PlayerController : MonoBehaviour
 	{
 		currentVelocity *= 1.5f;
 		currentVelocity = Vector3.ProjectOnPlane(currentVelocity, transform.forward);
+	}
+	
+	public bool CheckFaceAngle()
+	{
+		// Ray w dół z lewej i prawej ręki jeżeli kąt normala między Vector3.up jest mały to wtedy odpal Finish
+		bool isHit = Physics.Raycast(leftArm.CurrentHold.transform.position, Vector3.down, out RaycastHit hitInfo, 100f, LayerMask.NameToLayer("Boulder"));
+		if(isHit)
+		{
+			if(Vector3.Dot(Vector3.up, hitInfo.normal) < Mathf.Cos(Mathf.Deg2Rad * finishAngle)) return true;
+		}
+		isHit = Physics.Raycast(rightArm.CurrentHold.transform.position, Vector3.down, out hitInfo, 100f, LayerMask.NameToLayer("Boulder"));
+		if(isHit)
+		{
+			if(Vector3.Dot(Vector3.up, hitInfo.normal) < Mathf.Cos(Mathf.Deg2Rad * finishAngle)) return true;
+		}
+		return false;
 	}
 
 	public void OnEnterFree()
