@@ -431,14 +431,17 @@ public class PlayerController : MonoBehaviour
 	public bool CheckFaceAngle()
 	{
 		// Ray w dół z lewej i prawej ręki jeżeli kąt normala między Vector3.up jest mały to wtedy odpal Finish
-		bool isHit = Physics.Raycast(leftArm.CurrentHold.transform.position, Vector3.down, out RaycastHit hitInfo, 100f, LayerMask.NameToLayer("Boulder"));
+		bool isHit = Physics.Raycast(leftArm.CurrentHold.transform.position + Vector3.up*5, Vector3.down, out RaycastHit hitInfo, 100f, LayerMask.GetMask("Boulder"));
+		Debug.DrawRay( leftArm.CurrentHold.transform.position + Vector3.up, Vector3.down, Color.orange);
 		if(isHit)
 		{
+			Debug.Log(Vector3.Dot(Vector3.up, hitInfo.normal));
 			if(Vector3.Dot(Vector3.up, hitInfo.normal) < Mathf.Cos(Mathf.Deg2Rad * finishAngle)) return true;
 		}
-		isHit = Physics.Raycast(rightArm.CurrentHold.transform.position, Vector3.down, out hitInfo, 100f, LayerMask.NameToLayer("Boulder"));
+		isHit = Physics.Raycast(rightArm.CurrentHold.transform.position + Vector3.up, Vector3.down, out hitInfo, 100f, LayerMask.GetMask("Boulder"));
 		if(isHit)
 		{
+			Debug.Log(Vector3.Dot(Vector3.up, hitInfo.normal));
 			if(Vector3.Dot(Vector3.up, hitInfo.normal) < Mathf.Cos(Mathf.Deg2Rad * finishAngle)) return true;
 		}
 		return false;

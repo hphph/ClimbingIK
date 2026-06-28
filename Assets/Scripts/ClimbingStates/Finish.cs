@@ -6,7 +6,7 @@ namespace ClimbingStates
     {
         public void OnEnter()
         {
-            throw new System.NotImplementedException();
+            Debug.Log("Finish State OnEnter");
         }
 
         public void OnExit()

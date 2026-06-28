@@ -6334,6 +6334,7 @@ MonoBehaviour:
   distanceFromWall: 0.42
   holdReachDistance: 1.2
   holdChangeSpeed: 3
+  finishAngle: 15
   distanceFromSwingHold: 0.75
   swingSpeed: 2
   gravityFactor: 6
