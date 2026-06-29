@@ -4,24 +4,36 @@ namespace ClimbingStates
 {
     public class Finish : IClimbingState
     {
+
+        ClimbingStateMachine climbingStateMachine;
+        PlayerController playerController;
+
+        public Finish(ClimbingStateMachine stateMachine)
+        {
+            climbingStateMachine = stateMachine;
+            playerController = stateMachine.PlayerController;
+        }
+
         public void OnEnter()
         {
             Debug.Log("Finish State OnEnter");
+            playerController.OnEnterFinish();
         }
 
         public void OnExit()
         {
-            throw new System.NotImplementedException();
+            Debug.Log("Finish State OnExit");
+            playerController.OnExitFinish();
         }
 
         public void OnFixedUpdate()
         {
-            throw new System.NotImplementedException();
+
         }
 
         public void OnUpdate()
         {
-            throw new System.NotImplementedException();
+            if (playerController.HasFinishTransitionEnded()) climbingStateMachine.Transition(climbingStateMachine.FreeState);
         }
     }
 }

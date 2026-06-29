@@ -42,7 +42,7 @@ public class PlayerController : MonoBehaviour
 	AbstractHold swingHold;
 	Vector3 currentVelocity;
 	List<AbstractHold> nearbyHolds = new List<AbstractHold>();
-
+	Vector3 lastFinishHoldPosition;
 
 	void Awake()
 	{
@@ -431,19 +431,34 @@ public class PlayerController : MonoBehaviour
 	public bool CheckFaceAngle()
 	{
 		// Ray w dół z lewej i prawej ręki jeżeli kąt normala między Vector3.up jest mały to wtedy odpal Finish
-		bool isHit = Physics.Raycast(leftArm.CurrentHold.transform.position + Vector3.up*5, Vector3.down, out RaycastHit hitInfo, 100f, LayerMask.GetMask("Boulder"));
-		Debug.DrawRay( leftArm.CurrentHold.transform.position + Vector3.up, Vector3.down, Color.orange);
+		bool isHit = Physics.Raycast(leftArm.CurrentHold.transform.position + Vector3.up * 0.3f + transform.forward * 0.01f, Vector3.down, out RaycastHit hitInfo, 2f, LayerMask.GetMask("Boulder"));
+		Debug.DrawRay( leftArm.CurrentHold.transform.position + Vector3.up * 0.3f + transform.forward * 0.01f, Vector3.down, Color.red);
+		if(isHit)
+		{
+			Debug.DrawRay(hitInfo.point, hitInfo.normal, Color.orange);
+			if(Vector3.Dot(Vector3.up, hitInfo.normal) > Mathf.Cos(Mathf.Deg2Rad * finishAngle)) 
+			{
+				lastFinishHoldPosition = hitInfo.point;
+				return true;
+			}
+		}
+		isHit = Physics.Raycast(rightArm.CurrentHold.transform.position + Vector3.up * 0.3f + transform.forward * 0.01f, Vector3.down, out hitInfo, 2f, LayerMask.GetMask("Boulder"));
 		if(isHit)
 		{
 			Debug.Log(Vector3.Dot(Vector3.up, hitInfo.normal));
-			if(Vector3.Dot(Vector3.up, hitInfo.normal) < Mathf.Cos(Mathf.Deg2Rad * finishAngle)) return true;
+			Debug.DrawRay(hitInfo.point, hitInfo.normal, Color.orange);
+			if(Vector3.Dot(Vector3.up, hitInfo.normal) > Mathf.Cos(Mathf.Deg2Rad * finishAngle))
+			{
+				lastFinishHoldPosition = hitInfo.point;
+				return true;
+			}
 		}
-		isHit = Physics.Raycast(rightArm.CurrentHold.transform.position + Vector3.up, Vector3.down, out hitInfo, 100f, LayerMask.GetMask("Boulder"));
-		if(isHit)
-		{
-			Debug.Log(Vector3.Dot(Vector3.up, hitInfo.normal));
-			if(Vector3.Dot(Vector3.up, hitInfo.normal) < Mathf.Cos(Mathf.Deg2Rad * finishAngle)) return true;
-		}
+		return false;
+	}
+
+	public bool HasFinishTransitionEnded()
+	{
+		if(animator.GetCurrentAnimatorClipInfo(0)[0].clip.name != "ClimbFinish") return true;
 		return false;
 	}
 
@@ -456,6 +471,17 @@ public class PlayerController : MonoBehaviour
 	public void OnEnterClimb()
 	{
 		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Climb.GetHashCode());
+	}
+
+	public void OnEnterFinish()
+	{
+		ikRig.weight = 0;
+		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Finish.GetHashCode());
+	}
+
+	public void OnExitFinish()
+	{
+		
 	}
 
 	void OnDrawGizmos()

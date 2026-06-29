@@ -44,7 +44,7 @@ public class ClimbingStateMachine
         climbingState = new ClimbingStates.Climb(this);
         freeState = new ClimbingStates.Free(this);
         fallingState = new ClimbingStates.Fall(this);
-        finishingState = new ClimbingStates.Finish();
+        finishingState = new ClimbingStates.Finish(this);
         swingState = new ClimbingStates.Swing(this);
     }
 
