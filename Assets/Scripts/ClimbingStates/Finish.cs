@@ -8,6 +8,8 @@ namespace ClimbingStates
         ClimbingStateMachine climbingStateMachine;
         PlayerController playerController;
 
+        float transitionDeltaTime;
+
         public Finish(ClimbingStateMachine stateMachine)
         {
             climbingStateMachine = stateMachine;
@@ -17,6 +19,7 @@ namespace ClimbingStates
         public void OnEnter()
         {
             Debug.Log("Finish State OnEnter");
+            transitionDeltaTime = 0f;
             playerController.OnEnterFinish();
         }
 
@@ -33,7 +36,11 @@ namespace ClimbingStates
 
         public void OnUpdate()
         {
-            if (playerController.HasFinishTransitionEnded()) climbingStateMachine.Transition(climbingStateMachine.FreeState);
+            transitionDeltaTime += Time.deltaTime;
+            if (transitionDeltaTime >= playerController.finishTransitionTime) // Example duration, adjust as needed
+            {
+                climbingStateMachine.Transition(climbingStateMachine.FreeState);
+            }
         }
     }
 }

@@ -1,6 +1,5 @@
-using System;
+using System.Collections;
 using System.Collections.Generic;
-using Unity.Burst.Intrinsics;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -14,6 +13,7 @@ public class MeshEdgeDetection : MonoBehaviour
     public int laticeSize;
     public bool useRadiusInThreshold;
     public bool useAdditionalHelpingPoints;
+    public float angleFromUpVectorRemovalThreshold = 30f;
     [Space]
     public float maxEdgeLength;
     [Space]
@@ -21,31 +21,41 @@ public class MeshEdgeDetection : MonoBehaviour
     public GameObject holdPrefab;
     public GameObject edgeHoldPrefab;
     [Space]
-    public HoldPositions holdsToLoad;
+    public ClimbingHoldsData holdsToLoad;
     public bool saveGeneratedHoldsToAsset;
 
     Mesh mesh;
     List<Vector3> generatedHoldPositions;
+    List<Vector3> generatedEdgePositions;
+    List<Quaternion> generatedEdgeRotations;
+    List<float> generatedEdgeScales;
     bool holdsGenerated = false;
 
-    void Start()
+    public bool HoldsGenerated => holdsGenerated;
+
+    IEnumerator Start()
     {
         mesh = GetComponent<MeshFilter>().mesh;
         generatedHoldPositions = new List<Vector3>();
+        generatedEdgePositions = new List<Vector3>();
+        generatedEdgeRotations = new List<Quaternion>();
+        generatedEdgeScales = new List<float>();
 
         Vector3[] vertices = mesh.vertices;
         int[] triangles = mesh.triangles;
         Vector2[] uv = mesh.uv;
-        SharpEdges(vertices, triangles);
+        yield return StartCoroutine(SharpEdges(vertices, triangles));
         if (holdsToLoad != null)
         {
-            LoadGeneratedHoldPositions();
+            yield return StartCoroutine(LoadGeneratedHoldPositionsOverTime());
+            holdsGenerated = true;
         }
         else
         {
-            PointSampleWithNormalMask();
+            yield return StartCoroutine(PointSampleWithNormalMaskOverTime());
             holdsGenerated = true;
         }
+
     }
 
     void Update()
@@ -57,9 +67,10 @@ public class MeshEdgeDetection : MonoBehaviour
         }
     }
 
-    private void SharpEdges(Vector3[] vertices, int[] triangles)
+    private IEnumerator SharpEdges(Vector3[] vertices, int[] triangles)
     {
         var edgeToTrianglesMap = GetEdgeToTriangleMap();
+        int processedEdges = 0;
         foreach (var edge in edgeToTrianglesMap)
         {
             if (edge.Value.Count == 1)
@@ -89,10 +100,20 @@ public class MeshEdgeDetection : MonoBehaviour
             Vector3 faceNormal2 = Vector3.Cross(t2v1 * 1000f - t2v0 * 1000f, t2v2 * 1000f - t2v0 * 1000f).normalized;
 
             float normalDot = Vector3.Dot(faceNormal1, faceNormal2); // dot == |a||b|cos(alpha) => if normalized vectors dot == cos(alpha)
+            Vector3 normalSum = faceNormal1 + faceNormal2;
+            if (Vector3.Angle(normalSum, Vector3.up) < angleFromUpVectorRemovalThreshold)
+            {
+                continue;
+            }
             if (normalDot < Mathf.Cos(angleThreshold * Mathf.Deg2Rad))
             {
                 Debug.DrawLine(transform.TransformPoint(v0), transform.TransformPoint(v1), Color.blue, 100f);
                 SpawnDividedEdges(transform.TransformPoint(v0), transform.TransformPoint(v1));
+            }
+            processedEdges++;
+            if (processedEdges % 100 == 0)
+            {
+                yield return null;
             }
             // Debug.DrawLine(transform.TransformPoint((t1v0 + t1v1 + t1v2) / 3), transform.TransformPoint((t1v0 + t1v1 + t1v2) / 3) + faceNormal1 * 0.1f, Color.red, 100f);
         }
@@ -112,6 +133,9 @@ public class MeshEdgeDetection : MonoBehaviour
             edgeHold.transform.position = (currentV0 + currentV1) * 0.5f;
             edgeHold.transform.localRotation = rot;
             edgeHold.transform.localScale = new Vector3(edgeHold.transform.localScale.x, edgeVec.magnitude * 0.5f, edgeHold.transform.localScale.z);
+            generatedEdgePositions.Add(edgeHold.transform.localPosition);
+            generatedEdgeRotations.Add(edgeHold.transform.localRotation);
+            generatedEdgeScales.Add(edgeHold.transform.localScale.y);
             currentV0 = currentV1;
         }
     }
@@ -208,7 +232,7 @@ public class MeshEdgeDetection : MonoBehaviour
         }
     }
 
-    void PointSampleWithNormalMask()
+    IEnumerator PointSampleWithNormalMaskOverTime()
     {
 
         int sizeU = normalMask.width;
@@ -246,6 +270,10 @@ public class MeshEdgeDetection : MonoBehaviour
                             continue;
                         }
                     }
+                    if (Vector3.Angle(triangleNormal, Vector3.up) < angleFromUpVectorRemovalThreshold)
+                    {
+                        continue;
+                    }
                     createdHoldsPosition.Add(point.Item1);
                     var hold = Instantiate(holdPrefab, point.Item1, Quaternion.identity, transform);
                     generatedHoldPositions.Add(hold.transform.localPosition);
@@ -253,10 +281,12 @@ public class MeshEdgeDetection : MonoBehaviour
                     Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
                 }
             }
+
+            yield return null;
         }
         if (!useAdditionalHelpingPoints)
         {
-            return;
+            yield break;
         }
         // Additional helping points not based on the normal map
         for (int u = 0; u < sizeU; u+=laticeSize)
@@ -289,6 +319,8 @@ public class MeshEdgeDetection : MonoBehaviour
                     Debug.DrawLine(point.Item1, point.Item1 + triangleNormal * 0.1f, Color.yellow, 100f);
                 }
             }
+
+            yield return null;
         }
     }
     
@@ -352,20 +384,64 @@ public class MeshEdgeDetection : MonoBehaviour
 
     public void SaveHoldsPositions()
     {
-        HoldPositions holdPositions = ScriptableObject.CreateInstance<HoldPositions>();
-        holdPositions.positions = generatedHoldPositions.ToArray();
+        ClimbingHoldsData climbingHoldsData = ScriptableObject.CreateInstance<ClimbingHoldsData>();
+        climbingHoldsData.holdPositions = generatedHoldPositions.ToArray();
+        climbingHoldsData.edgePositions = generatedEdgePositions.ToArray();
+        climbingHoldsData.edgeRotations = generatedEdgeRotations.ToArray();
+        climbingHoldsData.edgeScales = generatedEdgeScales.ToArray();
         #if UNITY_EDITOR
             string fileID = GUID.Generate().ToString();
-            UnityEditor.AssetDatabase.CreateAsset(holdPositions, $"Assets/ScriptableObjects/HoldPositions_{fileID}.asset");
+            UnityEditor.AssetDatabase.CreateAsset(climbingHoldsData, $"Assets/ScriptableObjects/HoldPositions_{fileID}.asset");
             UnityEditor.AssetDatabase.SaveAssets();
         #endif
     }
 
     public void LoadGeneratedHoldPositions()
     {
-        foreach (var position in holdsToLoad.positions)
+        foreach (var position in holdsToLoad.holdPositions)
         {
             Instantiate(holdPrefab, transform.TransformPoint(position), Quaternion.identity, transform);
+        }
+
+        for(int i = 0; i < holdsToLoad.edgePositions.Length; i++)
+        {
+            Vector3 edgePosition = holdsToLoad.edgePositions[i];
+            Quaternion edgeRotation = holdsToLoad.edgeRotations[i];
+            float edgeScale = holdsToLoad.edgeScales[i];
+            GameObject edgeHold = Instantiate(edgeHoldPrefab, transform);
+            edgeHold.transform.localPosition = edgePosition;
+            edgeHold.transform.localRotation = edgeRotation;
+            edgeHold.transform.localScale = new Vector3(edgeHold.transform.localScale.x, edgeScale, edgeHold.transform.localScale.z);
+        }
+    }
+
+    IEnumerator LoadGeneratedHoldPositionsOverTime()
+    {
+        int createdHolds = 0;
+        foreach (var position in holdsToLoad.holdPositions)
+        {
+            Instantiate(holdPrefab, transform.TransformPoint(position), Quaternion.identity, transform);
+            createdHolds++;
+            if (createdHolds % 25 == 0)
+            {
+                yield return null;
+            }
+        }
+
+        for (int i = 0; i < holdsToLoad.edgePositions.Length; i++)
+        {
+            Vector3 edgePosition = holdsToLoad.edgePositions[i];
+            Quaternion edgeRotation = holdsToLoad.edgeRotations[i];
+            float edgeScale = holdsToLoad.edgeScales[i];
+            GameObject edgeHold = Instantiate(edgeHoldPrefab, transform);
+            edgeHold.transform.localPosition = edgePosition;
+            edgeHold.transform.localRotation = edgeRotation;
+            edgeHold.transform.localScale = new Vector3(edgeHold.transform.localScale.x, edgeScale, edgeHold.transform.localScale.z);
+
+            if ((i + 1) % 25 == 0)
+            {
+                yield return null;
+            }
         }
     }
 }

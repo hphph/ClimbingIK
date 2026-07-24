@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ClimbingPathRenderer : MonoBehaviour
+public class ClimbingPathFinder : MonoBehaviour
 {
-    public HoldPositions holds;
+    public ClimbingHoldsData holds;
     public float radius;
     public Transform startPoint, endPoint;
 
@@ -14,12 +14,21 @@ public class ClimbingPathRenderer : MonoBehaviour
     HashSet<Vector3> path = new HashSet<Vector3>();
     Grid avgCellsGrid, shortestPath;
     GridAStar aStar;
+    MeshEdgeDetection meshEdgeDetection;
 
     Vector3Int lastStartPoint, lastEndPoint;
+
+    public MeshEdgeDetection MeshEdgeDetection => meshEdgeDetection;
+
+    void Awake()
+    {
+        meshEdgeDetection = GetComponent<MeshEdgeDetection>();
+    }
     
     void Start()
     {
-        var holdsWorldSpace = holds.positions.Select(p => transform.TransformPoint(p));
+        var holdsWorldSpace = holds.holdPositions.Select(p => transform.TransformPoint(p)).ToList();
+        // holdsWorldSpace.AddRange(holds.edgePositions.Select(p => transform.TransformPoint(p)));
         grid = new SpatialGrid(holdsWorldSpace, radius);
 
         foreach (Vector3 hold in holdsWorldSpace)
@@ -86,6 +95,11 @@ public class ClimbingPathRenderer : MonoBehaviour
                 yield return result;
             }
         }
+    }
+
+    public Grid GetShortestPath(Vector3 start, Vector3 end)
+    {
+        return aStar.FindPath(start, end);
     }
     
     private void OnDrawGizmos()

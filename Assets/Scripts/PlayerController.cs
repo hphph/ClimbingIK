@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
 	public float holdReachDistance;
 	public float holdChangeSpeed;
 	public float finishAngle;
+	public float finishTransitionTime;
 	[Header("Swing")]
 	[Range(0.1f, 5f)] public float distanceFromSwingHold;
 	[Range(0.1f, 30f)] public float swingSpeed;
@@ -65,7 +66,7 @@ public class PlayerController : MonoBehaviour
     public void InitializeIKTargets()
     {
 		AssignNearbyHolds();
-		InitilizeInUseHolds();
+		InitializeInUseHolds();
 
         leftHandIKTarget.transform.position = leftArm.CurrentHold.transform.position;
         rightHandIKTarget.transform.position = rightArm.CurrentHold.transform.position;
@@ -200,7 +201,7 @@ public class PlayerController : MonoBehaviour
 		limb.IsMoving = false;
 	}
 
-	void InitilizeInUseHolds()
+	void InitializeInUseHolds()
 	{
 		float dist = float.MaxValue;
 		AbstractHold closestHold = null;
@@ -384,6 +385,16 @@ public class PlayerController : MonoBehaviour
 		}
 	}
 
+	public void SnapToBoulder()
+	{
+		int groundLayerMask = LayerMask.GetMask("Boulder");
+
+		if (Physics.Raycast(transform.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit hit, 1f, groundLayerMask, QueryTriggerInteraction.Ignore))
+		{
+			transform.position = hit.point;
+		}
+	}
+
 	public void ClearHolds()
 	{
 		foreach (Limb limb in limbSequencer.ActiveLimbs)
@@ -456,12 +467,6 @@ public class PlayerController : MonoBehaviour
 		return false;
 	}
 
-	public bool HasFinishTransitionEnded()
-	{
-		if(animator.GetCurrentAnimatorClipInfo(0)[0].clip.name != "ClimbFinish") return true;
-		return false;
-	}
-
 	public void OnEnterFree()
 	{
 		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Free.GetHashCode());
@@ -474,12 +479,26 @@ public class PlayerController : MonoBehaviour
 	}
 
 	public void OnEnterFinish()
-	{
-		ikRig.weight = 0;
-		animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Finish.GetHashCode());
-	}
+    {
+        ikRig.weight = 0;
+        animator.SetInteger("ClimbingState", ClimbingStateMachine.StateType.Finish.GetHashCode());
+        StartCoroutine(MoveToNewPosition());
+    }
 
-	public void OnExitFinish()
+    IEnumerator MoveToNewPosition()
+    {
+		float transitionTime = 0f;
+		Vector3 startPosition = transform.position;
+        while (Vector3.Distance(transform.position, lastFinishHoldPosition) > 0.01f)
+		{
+			transform.position = Vector3.Lerp(startPosition, lastFinishHoldPosition,  (finishTransitionTime - transitionTime) / finishTransitionTime);
+			transitionTime += Time.deltaTime;
+			yield return null;
+		}
+        SnapToBoulder();
+    }
+
+    public void OnExitFinish()
 	{
 		
 	}
