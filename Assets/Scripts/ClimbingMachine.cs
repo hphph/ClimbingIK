@@ -15,7 +15,7 @@ public class ClimbingMachine : MonoBehaviour
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
     public TwoBoneIKConstraint leftLegIKBone, rightLegIKBone;
 	public ClimbingPathFinder pathFinder;
-	public Transform startPosition, finishPosition;
+	public Transform finishPosition;
     [HideInInspector] public List<AbstractHold> NearbyHolds => nearbyHolds;
 
 	Rigidbody rb;
@@ -27,6 +27,7 @@ public class ClimbingMachine : MonoBehaviour
 	List<Vector3> path;
 	int currentPathIndex = 0;
 	bool hasInitialized = false;
+	Vector3 startPosition;
 
 	void Awake()
 	{
@@ -49,7 +50,8 @@ public class ClimbingMachine : MonoBehaviour
 			yield return null;
 		}
 		InitializeIKTargets();
-		Grid shortestPath = pathFinder.GetShortestPath(startPosition.position, finishPosition.position);
+		startPosition = transform.position;
+		Grid shortestPath = pathFinder.GetShortestPath(transform.position, finishPosition.position);
 		path = shortestPath.GetPositions();
 		hasInitialized = true;
 	}
@@ -115,11 +117,11 @@ public class ClimbingMachine : MonoBehaviour
 	void ClimbingMovement()
     {
 		if (currentPathIndex >= path.Count)
-		{
-			return;	
-		}
+        {
+            return;
+        }
 
-		Vector3 movementDirection = path[currentPathIndex] - transform.position;
+        Vector3 movementDirection = path[currentPathIndex] - transform.position;
 		// Vector3 movementDirection = transform.up * moveVec.y + transform.right * moveVec.x;
 		movementDirection.Normalize();
 		// movementDirection = HoldBalance(movementDirection);
@@ -150,9 +152,8 @@ public class ClimbingMachine : MonoBehaviour
 
 		Vector3 toTarget = path[currentPathIndex] - transform.position;
 		toTarget.Normalize();
-		Debug.Log(Vector3.Dot(toTarget, transform.forward));
 
-		if (Mathf.Abs(Vector3.Dot(toTarget, transform.forward)) > 0.98f)
+		if (Mathf.Abs(Vector3.Dot(toTarget, transform.forward)) > 0.95f)
 		{
 			currentPathIndex++;
 		}

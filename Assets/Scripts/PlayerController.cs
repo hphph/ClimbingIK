@@ -443,10 +443,8 @@ public class PlayerController : MonoBehaviour
 	{
 		// Ray w dół z lewej i prawej ręki jeżeli kąt normala między Vector3.up jest mały to wtedy odpal Finish
 		bool isHit = Physics.Raycast(leftArm.CurrentHold.transform.position + Vector3.up * 0.3f + transform.forward * 0.01f, Vector3.down, out RaycastHit hitInfo, 2f, LayerMask.GetMask("Boulder"));
-		Debug.DrawRay( leftArm.CurrentHold.transform.position + Vector3.up * 0.3f + transform.forward * 0.01f, Vector3.down, Color.red);
 		if(isHit)
 		{
-			Debug.DrawRay(hitInfo.point, hitInfo.normal, Color.orange);
 			if(Vector3.Dot(Vector3.up, hitInfo.normal) > Mathf.Cos(Mathf.Deg2Rad * finishAngle)) 
 			{
 				lastFinishHoldPosition = hitInfo.point;
@@ -454,6 +452,16 @@ public class PlayerController : MonoBehaviour
 			}
 		}
 		isHit = Physics.Raycast(rightArm.CurrentHold.transform.position + Vector3.up * 0.3f + transform.forward * 0.01f, Vector3.down, out hitInfo, 2f, LayerMask.GetMask("Boulder"));
+		if(isHit)
+		{
+			if(Vector3.Dot(Vector3.up, hitInfo.normal) > Mathf.Cos(Mathf.Deg2Rad * finishAngle))
+			{
+				lastFinishHoldPosition = hitInfo.point;
+				return true;
+			}
+		}
+		isHit = Physics.Raycast((leftArm.CurrentHold.transform.position + rightArm.CurrentHold.transform.position)/2 + Vector3.up + transform.forward * 0.5f, Vector3.down, out hitInfo, 10f, LayerMask.GetMask("Boulder"));
+		Debug.DrawRay((leftArm.CurrentHold.transform.position + rightArm.CurrentHold.transform.position)/2 + Vector3.up + transform.forward * 0.5f, Vector3.down, Color.red);
 		if(isHit)
 		{
 			Debug.Log(Vector3.Dot(Vector3.up, hitInfo.normal));
@@ -487,15 +495,26 @@ public class PlayerController : MonoBehaviour
 
     IEnumerator MoveToNewPosition()
     {
+		if (finishTransitionTime <= 0f)
+		{
+			transform.position = lastFinishHoldPosition;
+			SnapToBoulder();
+			yield break;
+		}
+
 		float transitionTime = 0f;
 		Vector3 startPosition = transform.position;
-        while (Vector3.Distance(transform.position, lastFinishHoldPosition) > 0.01f)
+
+		while (transitionTime < finishTransitionTime)
 		{
-			transform.position = Vector3.Lerp(startPosition, lastFinishHoldPosition,  (finishTransitionTime - transitionTime) / finishTransitionTime);
+			float t = Mathf.Clamp01(transitionTime / finishTransitionTime);
+			transform.position = Vector3.Lerp(startPosition, lastFinishHoldPosition, t);
 			transitionTime += Time.deltaTime;
 			yield return null;
 		}
-        SnapToBoulder();
+
+		transform.position = lastFinishHoldPosition;
+		SnapToBoulder();
     }
 
     public void OnExitFinish()
