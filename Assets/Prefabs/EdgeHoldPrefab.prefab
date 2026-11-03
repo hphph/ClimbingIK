@@ -68,7 +68,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 36caa0a24bcbd2d43ad170419daf196b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -127,5 +127,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 166f0b1c006543a4ea22fedf0ed0a7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClimbingEdge
-  inUseMaterial: {fileID: 2100000, guid: ae85cf9ddd4ba0c42a314650d32619cb, type: 2}
-  inViewMaterial: {fileID: 2100000, guid: 7eae0543a1caf634fb1d2272c9180eea, type: 2}
+  inUseMaterial: {fileID: 2100000, guid: 36caa0a24bcbd2d43ad170419daf196b, type: 2}
+  inViewMaterial: {fileID: 2100000, guid: 36caa0a24bcbd2d43ad170419daf196b, type: 2}

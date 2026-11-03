@@ -44,6 +44,9 @@ public class MeshEdgeDetection : MonoBehaviour
         Vector3[] vertices = mesh.vertices;
         int[] triangles = mesh.triangles;
         Vector2[] uv = mesh.uv;
+        System.Diagnostics.Stopwatch edgesGenerationTime = new System.Diagnostics.Stopwatch();
+        System.Diagnostics.Stopwatch normalMaskholdsGenerationTime = new System.Diagnostics.Stopwatch();
+        edgesGenerationTime.Start();
         yield return StartCoroutine(SharpEdges(vertices, triangles));
         if (holdsToLoad != null)
         {
@@ -52,7 +55,12 @@ public class MeshEdgeDetection : MonoBehaviour
         }
         else
         {
+            edgesGenerationTime.Stop();
+            Debug.Log($"Edge generation time: {edgesGenerationTime.ElapsedMilliseconds} ms");
+            normalMaskholdsGenerationTime.Start();
             yield return StartCoroutine(PointSampleWithNormalMaskOverTime());
+            normalMaskholdsGenerationTime.Stop();
+            Debug.Log($"Normal mask holds generation time: {normalMaskholdsGenerationTime.ElapsedMilliseconds} ms");
             holdsGenerated = true;
         }
 
@@ -71,6 +79,7 @@ public class MeshEdgeDetection : MonoBehaviour
     {
         var edgeToTrianglesMap = GetEdgeToTriangleMap();
         int processedEdges = 0;
+        int generatedEdges = 0;
         foreach (var edge in edgeToTrianglesMap)
         {
             if (edge.Value.Count == 1)
@@ -107,8 +116,9 @@ public class MeshEdgeDetection : MonoBehaviour
             }
             if (normalDot < Mathf.Cos(angleThreshold * Mathf.Deg2Rad))
             {
-                Debug.DrawLine(transform.TransformPoint(v0), transform.TransformPoint(v1), Color.blue, 100f);
+                // Debug.DrawLine(transform.TransformPoint(v0), transform.TransformPoint(v1), Color.blue, 100f);
                 SpawnDividedEdges(transform.TransformPoint(v0), transform.TransformPoint(v1));
+                generatedEdges++;
             }
             processedEdges++;
             if (processedEdges % 100 == 0)
@@ -117,6 +127,7 @@ public class MeshEdgeDetection : MonoBehaviour
             }
             // Debug.DrawLine(transform.TransformPoint((t1v0 + t1v1 + t1v2) / 3), transform.TransformPoint((t1v0 + t1v1 + t1v2) / 3) + faceNormal1 * 0.1f, Color.red, 100f);
         }
+        Debug.Log($"Generated edges count: {generatedEdges}");
     }
 
     private void SpawnDividedEdges(Vector3 v0, Vector3 v1)
@@ -234,7 +245,8 @@ public class MeshEdgeDetection : MonoBehaviour
 
     IEnumerator PointSampleWithNormalMaskOverTime()
     {
-
+        int distanceFilterCount = 0;
+        int deviatonFromUpVectorCount = 0;
         int sizeU = normalMask.width;
         int sizeV = normalMask.height;
         List<Vector3> createdHoldsPosition = new List<Vector3>();
@@ -267,11 +279,13 @@ public class MeshEdgeDetection : MonoBehaviour
                         }
                         if (distanceToOtherPoints < initialHoldDensityRadius)
                         {
+                            distanceFilterCount++;
                             continue;
                         }
                     }
                     if (Vector3.Angle(triangleNormal, Vector3.up) < angleFromUpVectorRemovalThreshold)
                     {
+                        deviatonFromUpVectorCount++;
                         continue;
                     }
                     createdHoldsPosition.Add(point.Item1);
@@ -284,6 +298,9 @@ public class MeshEdgeDetection : MonoBehaviour
 
             yield return null;
         }
+        Debug.Log($"Distance filter count: {distanceFilterCount}");
+        Debug.Log($"Deviation from up vector count: {deviatonFromUpVectorCount}");
+        Debug.Log($"Generated normal holds count: {generatedHoldPositions.Count}");
         if (!useAdditionalHelpingPoints)
         {
             yield break;

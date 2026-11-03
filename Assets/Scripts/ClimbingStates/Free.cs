@@ -26,11 +26,15 @@ namespace ClimbingStates
         public void OnFixedUpdate()
         {
             playerController.AssignNearbyHolds();
-            playerController.FreeMovement();
+            if(!playerController.IsGrounded())
+            {
+                climbingStateMachine.Transition(climbingStateMachine.FallingState);
+            }
         }
 
         public void OnUpdate()
         {
+            playerController.FreeMovement();
             if (Input.GetKeyDown(KeyCode.Space) && playerController.CanGrabHold())
             {
                 climbingStateMachine.Transition(climbingStateMachine.ClimbingState);

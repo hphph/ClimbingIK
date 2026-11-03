@@ -349,7 +349,7 @@ public class PlayerController : MonoBehaviour
 
 	public bool IsGrounded()
 	{
-		int groundLayerMask = LayerMask.GetMask("Ground");
+		int groundLayerMask = LayerMask.GetMask("Ground") | LayerMask.GetMask("Boulder");
 		float radius = Mathf.Max(0.01f, groundCheckRadius);
 		float distance = Mathf.Max(0f, groundCheckDistance);
 		Vector3 sphereOrigin = transform.position + Vector3.up * radius;
