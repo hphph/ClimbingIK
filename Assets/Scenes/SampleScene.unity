@@ -8338,8 +8338,10 @@ MonoBehaviour:
   rightArmIdealPosition: {fileID: 111101620}
   leftLegIdealPosition: {fileID: 1910848313}
   rightLegIdealPosition: {fileID: 735352290}
-  leftLegIKBone: {fileID: 455335151}
-  rightLegIKBone: {fileID: 1567866278}
+  leftLegConstraint: {fileID: 0}
+  rightLegConstraint: {fileID: 0}
+  leftArmConstraint: {fileID: 0}
+  rightArmConstraint: {fileID: 0}
   pathFinder: {fileID: 1930762919}
   finishPosition: {fileID: 672610560}
 --- !u!114 &1648618549
@@ -10133,8 +10135,10 @@ MonoBehaviour:
   rightArmIdealPosition: {fileID: 22111709}
   leftLegIdealPosition: {fileID: 1394832411}
   rightLegIdealPosition: {fileID: 989992725}
-  leftLegIKBone: {fileID: 371201380}
-  rightLegIKBone: {fileID: 1341635575}
+  leftLegConstraint: {fileID: 371201380}
+  rightLegConstraint: {fileID: 1341635575}
+  leftArmConstraint: {fileID: 78312599}
+  rightArmConstraint: {fileID: 373861085}
   pathFinder: {fileID: 1930762919}
   finishPosition: {fileID: 1698631767}
 --- !u!1 &1891149341
@@ -13979,8 +13983,10 @@ MonoBehaviour:
   leftLegIdealPosition: {fileID: 128694873}
   rightLegIdealPosition: {fileID: 1564012669}
   ikRig: {fileID: 1795701113}
-  leftLegIKBone: {fileID: 1338197475}
-  rightLegIKBone: {fileID: 739205085}
+  leftLegConstraint: {fileID: 1338197475}
+  rightLegConstraint: {fileID: 739205085}
+  leftArmConstraint: {fileID: 1814102301}
+  rightArmConstraint: {fileID: 405276204}
   groundCheckRadius: 0.1
   groundCheckDistance: 0.05
 --- !u!54 &8005628041840519446

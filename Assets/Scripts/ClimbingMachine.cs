@@ -13,7 +13,8 @@ public class ClimbingMachine : MonoBehaviour
     [Space]
     public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
-    public TwoBoneIKConstraint leftLegIKBone, rightLegIKBone;
+    public TwoBoneIKConstraint leftLegConstraint, rightLegConstraint;
+	public ChainIKConstraint leftArmConstraint, rightArmConstraint;
 	public ClimbingPathFinder pathFinder;
 	public Transform finishPosition;
     [HideInInspector] public List<AbstractHold> NearbyHolds => nearbyHolds;

@@ -26,7 +26,8 @@ public class PlayerController : MonoBehaviour
 	public GameObject leftHandIKTarget, rightHandIKTarget, leftFootIKTarget, rightFootIKTarget;
 	public GameObject leftArmIdealPosition, rightArmIdealPosition, leftLegIdealPosition, rightLegIdealPosition;
 	public Rig ikRig;
-	public TwoBoneIKConstraint leftLegIKBone, rightLegIKBone;
+	public TwoBoneIKConstraint leftLegConstraint, rightLegConstraint;
+	public ChainIKConstraint leftArmConstraint, rightArmConstraint;
 	[Header("Ground check")]
 	public float groundCheckRadius;
 	public float groundCheckDistance;
@@ -87,7 +88,9 @@ public class PlayerController : MonoBehaviour
 		centroid -= transform.forward * distanceFromWall;
 		Vector3 bodyOffset = animator.GetBoneTransform(HumanBodyBones.LeftFoot).position - animator.GetBoneTransform(HumanBodyBones.Chest).position;
         transform.position = centroid + bodyOffset;
-		ikRig.weight = 1;
+
+		// ikRig.weight = 1;
+		StartCoroutine(IKComplexTransition(0.2f, 0.2f, 1f));
     }
 
     void FixedUpdate()
@@ -286,8 +289,8 @@ public class PlayerController : MonoBehaviour
 			ChangeHold(rightArm, swingHold)
 			}).GetEnumerator());
 
-		leftLegIKBone.weight = 0;
-		rightLegIKBone.weight = 0;
+		leftLegConstraint.weight = 0;
+		rightLegConstraint.weight = 0;
 	}
 
 	public void SwingMovement()
@@ -412,8 +415,8 @@ public class PlayerController : MonoBehaviour
 
 	public void ClearSwingHold()
 	{
-		leftLegIKBone.weight = 1;
-		rightLegIKBone.weight = 1;
+		leftLegConstraint.weight = 1;
+		rightLegConstraint.weight = 1;
 		swingHold.CurrentState = HoldState.Free;
 		swingHold = null;
 		leftArm.CurrentHold = null;
@@ -537,4 +540,64 @@ public class PlayerController : MonoBehaviour
 		Gizmos.DrawWireSphere(sphereOrigin, radius);
 		Gizmos.DrawWireSphere(sphereEnd, radius);
     }
+
+	IEnumerator IKTransition(float duration, float targetWeight)
+	{
+		float startWeight = ikRig.weight;
+		float elapsedTime = 0f;
+
+		while (elapsedTime < duration)
+		{
+			elapsedTime += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsedTime / duration);
+			ikRig.weight = Mathf.Lerp(startWeight, targetWeight, t);
+			yield return null;
+		}
+
+		ikRig.weight = targetWeight;
+	}
+
+	IEnumerator IKComplexTransition(float handsDuration, float feetDuration, float targetWeight)
+	{
+		leftArmConstraint.weight = 0f;
+		rightArmConstraint.weight = 0f;
+		leftLegConstraint.weight = 0f;
+		rightLegConstraint.weight = 0f;
+		ikRig.weight = 1f;
+		float startWeight = leftArmConstraint.weight;
+		float elapsedTime = 0f;
+
+		while (elapsedTime < handsDuration)
+		{
+			elapsedTime += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsedTime / handsDuration);
+			leftArmConstraint.weight = Mathf.Lerp(startWeight, targetWeight, t);
+			rightArmConstraint.weight = Mathf.Lerp(startWeight, targetWeight, t);
+			yield return null;
+		}
+		leftArmConstraint.weight = targetWeight;
+		rightArmConstraint.weight = targetWeight;
+
+		startWeight = leftLegConstraint.weight;
+		elapsedTime = 0f;
+		while (elapsedTime < feetDuration)
+		{
+			elapsedTime += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsedTime / feetDuration);
+			leftLegConstraint.weight = Mathf.Lerp(startWeight, targetWeight, t);
+			yield return null;
+		}
+		leftLegConstraint.weight = targetWeight;
+
+		startWeight = rightLegConstraint.weight;
+		elapsedTime = 0f;
+		while (elapsedTime < feetDuration)
+		{
+			elapsedTime += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsedTime / feetDuration);
+			rightLegConstraint.weight = Mathf.Lerp(startWeight, targetWeight, t);
+			yield return null;
+		}
+		rightLegConstraint.weight = targetWeight;
+	}
 }
