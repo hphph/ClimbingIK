@@ -17,6 +17,7 @@ public class ClimbingPathFinder : MonoBehaviour
     MeshEdgeDetection meshEdgeDetection;
 
     Vector3Int lastStartPoint, lastEndPoint;
+    System.Diagnostics.Stopwatch pathFindingTime;
 
     public MeshEdgeDetection MeshEdgeDetection => meshEdgeDetection;
 
@@ -27,6 +28,9 @@ public class ClimbingPathFinder : MonoBehaviour
     
     void Start()
     {
+        System.Diagnostics.Stopwatch graphGenerationTime = new System.Diagnostics.Stopwatch();
+        pathFindingTime = new System.Diagnostics.Stopwatch();
+        graphGenerationTime.Start();
         var holdsWorldSpace = holds.holdPositions.Select(p => transform.TransformPoint(p)).ToList();
         // holdsWorldSpace.AddRange(holds.edgePositions.Select(p => transform.TransformPoint(p)));
         grid = new SpatialGrid(holdsWorldSpace, radius);
@@ -50,7 +54,14 @@ public class ClimbingPathFinder : MonoBehaviour
         lastEndPoint = avgCellsGrid.WorldToCell(endPoint.position);
 
         aStar = new GridAStar(avgCellsGrid);
+
+        graphGenerationTime.Stop();
+        Debug.Log($"Graph generation time: {graphGenerationTime.ElapsedMilliseconds} ms");
+
+        pathFindingTime.Start();
         shortestPath = aStar.FindPath(startPoint.position, endPoint.position);
+        pathFindingTime.Stop();
+        Debug.Log($"Path finding time: {pathFindingTime.ElapsedMilliseconds} ms");
     }
 
     void Update()
@@ -60,7 +71,13 @@ public class ClimbingPathFinder : MonoBehaviour
         if(currentStartPoint != lastStartPoint ||
             currentEndPoint != lastEndPoint)
         {
+            lastStartPoint = currentStartPoint;
+            lastEndPoint = currentEndPoint;
+            pathFindingTime.Reset();
+            pathFindingTime.Start();
             shortestPath = aStar.FindPath(startPoint.position, endPoint.position);
+            pathFindingTime.Stop();
+            Debug.Log($"Path finding time: {pathFindingTime.ElapsedMilliseconds} ms");
         }
     }
 
