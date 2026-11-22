@@ -55,6 +55,9 @@ public class ClimbingPathFinder : MonoBehaviour
 
         aStar = new GridAStar(avgCellsGrid);
 
+        Debug.Log($"Graph has {aStar.PositionsCount} nodes");
+        Debug.Log($"Graph has {aStar.GetEdgeCount()} edges");
+
         graphGenerationTime.Stop();
         Debug.Log($"Graph generation time: {graphGenerationTime.ElapsedMilliseconds} ms");
 

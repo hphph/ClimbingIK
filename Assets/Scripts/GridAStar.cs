@@ -9,9 +9,18 @@ public class GridAStar
     private readonly Dictionary<Vector3Int, Vector3> positions = new();
     private readonly Dictionary<Vector3Int, List<Vector3Int>> neighbors = new();
 
+    public int PositionsCount => positions.Count;
+
     public GridAStar(Grid grid)
     {
-        this.grid = grid ?? new Grid();
+        if(grid == null)
+        {
+            this.grid = new Grid();
+        }
+        else
+        {
+            this.grid = grid;
+        }
         neighborOffsets = BuildNeighborOffsets();
         cells = this.grid.GetCells();
 
@@ -213,5 +222,16 @@ public class GridAStar
         }
 
         return new Grid(pathPositions, grid.CellSize);
+    }
+
+    public int GetEdgeCount()
+    {
+        int edgeCount = 0;
+        foreach (var cellNeighbors in neighbors.Values)
+        {
+            edgeCount += cellNeighbors.Count;
+        }
+
+        return edgeCount / 2;
     }
 }
