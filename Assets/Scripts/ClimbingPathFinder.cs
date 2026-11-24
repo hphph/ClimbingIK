@@ -63,6 +63,7 @@ public class ClimbingPathFinder : MonoBehaviour
 
         pathFindingTime.Start();
         shortestPath = aStar.FindPath(startPoint.position, endPoint.position);
+        Debug.Log($"Found shortest path with {shortestPath.GetPositions().Count} nodes");
         pathFindingTime.Stop();
         Debug.Log($"Path finding time: {pathFindingTime.ElapsedMilliseconds} ms");
     }
