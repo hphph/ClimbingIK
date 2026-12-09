@@ -28245,10 +28245,10 @@ MonoBehaviour:
   leftLegIdealPosition: {fileID: 1942425538}
   rightLegIdealPosition: {fileID: 1382026776}
   ikRig: {fileID: 1086632742}
-  leftLegConstraint: {fileID: 0}
-  rightLegConstraint: {fileID: 0}
-  leftArmConstraint: {fileID: 0}
-  rightArmConstraint: {fileID: 0}
+  leftLegConstraint: {fileID: 698479521}
+  rightLegConstraint: {fileID: 1113181162}
+  leftArmConstraint: {fileID: 816034825}
+  rightArmConstraint: {fileID: 1537092032}
   groundCheckRadius: 0.1
   groundCheckDistance: 0.05
 --- !u!114 &1376810073
@@ -44382,7 +44382,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1151388029331607017
 Transform:
   m_ObjectHideFlags: 0
@@ -44567,13 +44567,14 @@ GameObject:
   - component: {fileID: 6177241327386114861}
   - component: {fileID: 7249742494539521978}
   - component: {fileID: 7249742494539521979}
+  - component: {fileID: 7249742494539521980}
   m_Layer: 0
   m_Name: model_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &5497607887741462259
 Transform:
   m_ObjectHideFlags: 0
@@ -44583,7 +44584,7 @@ Transform:
   m_GameObject: {fileID: 3674165719738168776}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -74.32206, y: -6.26, z: 80}
+  m_LocalPosition: {x: -74.32206, y: -7.69, z: 80}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44688,6 +44689,28 @@ MonoBehaviour:
   radius: 1
   startPoint: {fileID: 1466230651}
   endPoint: {fileID: 1784554427}
+--- !u!64 &7249742494539521980
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3674165719738168776}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -2432090755550338912, guid: d4ffe9dde86e6854eb3ca3fb35022bf7, type: 3}
 --- !u!1 &8164078558322138834
 GameObject:
   m_ObjectHideFlags: 0

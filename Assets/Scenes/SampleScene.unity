@@ -1488,7 +1488,7 @@ Transform:
   m_GameObject: {fileID: 210768748}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.96, y: 0.35, z: 6.78}
+  m_LocalPosition: {x: -24.92, y: 0.35, z: 10.09}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3380,7 +3380,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &571395722
 Transform:
   m_ObjectHideFlags: 0
@@ -3827,7 +3827,7 @@ GameObject:
   m_Icon: {fileID: -5442936267250999957, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &672610560
 Transform:
   m_ObjectHideFlags: 0
@@ -8338,10 +8338,10 @@ MonoBehaviour:
   rightArmIdealPosition: {fileID: 111101620}
   leftLegIdealPosition: {fileID: 1910848313}
   rightLegIdealPosition: {fileID: 735352290}
-  leftLegConstraint: {fileID: 0}
-  rightLegConstraint: {fileID: 0}
-  leftArmConstraint: {fileID: 0}
-  rightArmConstraint: {fileID: 0}
+  leftLegConstraint: {fileID: 455335151}
+  rightLegConstraint: {fileID: 1567866278}
+  leftArmConstraint: {fileID: 2043176853}
+  rightArmConstraint: {fileID: 1725497830}
   pathFinder: {fileID: 1930762919}
   finishPosition: {fileID: 672610560}
 --- !u!114 &1648618549
@@ -9030,7 +9030,7 @@ GameObject:
   m_Icon: {fileID: 7422848464349959988, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1723835260
 Transform:
   m_ObjectHideFlags: 0
