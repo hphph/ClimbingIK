@@ -3390,7 +3390,7 @@ Transform:
   m_GameObject: {fileID: 571395721}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -31.836, y: 0.35, z: 9.743}
+  m_LocalPosition: {x: -31.773, y: 0.35, z: 9.42}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5802,97 +5802,6 @@ Transform:
   - {fileID: 72541508}
   m_Father: {fileID: 214696315}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1007269337
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.0841771
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.0035057096
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.328924
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.40863553
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.40863544
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.5770764
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.57707626
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      propertyPath: m_Name
-      value: Barrel1-4
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1007269339}
-  m_SourcePrefab: {fileID: 100100000, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
---- !u!1 &1007269338 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 12afadb61ae50e143a794b2fb8c704f7, type: 3}
-  m_PrefabInstance: {fileID: 1007269337}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1007269339
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1007269338}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58be01b1664f0bd47a63cc3cd7cf8d3a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MeshEdgeDetection
-  angleThreshold: 35
-  initialHoldDensityRadius: 0
-  otherHoldDensityRadius: 0
-  holdAngleThreshold: 1
-  laticeSize: 0
-  useRadiusInThreshold: 0
-  useAdditionalHelpingPoints: 0
-  angleFromUpVectorRemovalThreshold: 15
-  maxEdgeLength: 0
-  normalMask: {fileID: 2800000, guid: 496cec4bace33904c95a5a794f8d657a, type: 3}
-  holdPrefab: {fileID: 0}
-  edgeHoldPrefab: {fileID: 0}
-  holdsToLoad: {fileID: 0}
-  saveGeneratedHoldsToAsset: 0
 --- !u!1 &1009553563
 GameObject:
   m_ObjectHideFlags: 0
@@ -14398,7 +14307,6 @@ SceneRoots:
   - {fileID: 637268590}
   - {fileID: 1260080180}
   - {fileID: 758783615}
-  - {fileID: 1007269337}
   - {fileID: 1269677378}
   - {fileID: 1830136899}
   - {fileID: 1698631767}
